@@ -1,0 +1,238 @@
+# Database — Our Future
+
+## 1. Banco de dados
+
+O banco utilizará PostgreSQL através do Supabase.
+
+A modelagem inicial deve priorizar integridade referencial, isolamento entre usuários e possibilidade de evolução.
+
+## 2. Convenções
+
+- IDs utilizando UUID.
+- Datas utilizando `timestamptz` quando houver horário.
+- Valores monetários utilizando `numeric(14,2)`.
+- Chaves estrangeiras explícitas.
+- Índices para colunas de relacionamento e filtros.
+- `created_at` e `updated_at` nas entidades principais.
+- `household_id` nas entidades de negócio.
+
+Nunca utilizar `FLOAT` ou `DOUBLE PRECISION` para valores monetários.
+
+## 3. Entidades iniciais
+
+### households
+
+Representa o ambiente compartilhado.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| name | text | Nome do ambiente |
+| created_at | timestamptz | Criação |
+
+### household_members
+
+Relaciona usuários ao household.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| user_id | uuid | Usuário autenticado |
+| role | text | Papel do usuário |
+| created_at | timestamptz | Criação |
+
+### financial_accounts
+
+Representa contas financeiras.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| owner_id | uuid | Proprietário individual |
+| name | text | Nome da conta |
+| scope | data_scope | Individual ou compartilhada |
+| created_at | timestamptz | Criação |
+
+Contas compartilhadas devem utilizar `owner_id = NULL`.
+
+### transactions
+
+Representa receitas e despesas.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| account_id | uuid | Conta financeira |
+| owner_id | uuid | Proprietário |
+| project_id | uuid | Projeto relacionado |
+| description | text | Descrição |
+| amount | numeric(14,2) | Valor |
+| type | transaction_type | Receita ou despesa |
+| scope | data_scope | Individual ou compartilhado |
+| occurred_at | timestamptz | Data da movimentação |
+| created_at | timestamptz | Criação |
+
+### savings_goals
+
+Representa metas financeiras.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| owner_id | uuid | Proprietário |
+| name | text | Nome |
+| target_amount | numeric(14,2) | Valor desejado |
+| current_amount | numeric(14,2) | Valor acumulado |
+| target_date | date | Data objetivo |
+| scope | data_scope | Individual ou compartilhado |
+
+Evolução futura: criar uma tabela `goal_contributions` para registrar cada contribuição e calcular o saldo acumulado.
+
+### projects
+
+Representa projetos do casal.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| name | text | Nome |
+| description | text | Descrição |
+| type | project_type | Tipo |
+| budget | numeric(14,2) | Orçamento |
+| status | text | Status |
+| start_date | date | Início |
+| target_date | date | Previsão |
+
+### tasks
+
+Representa tarefas.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| project_id | uuid | Projeto |
+| assigned_to | uuid | Responsável |
+| title | text | Título |
+| description | text | Descrição |
+| status | task_status | Status |
+| due_date | date | Prazo |
+
+### purchases
+
+Representa itens da lista de compras.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| project_id | uuid | Projeto |
+| name | text | Nome |
+| category | text | Categoria |
+| room | text | Ambiente |
+| estimated_price | numeric(14,2) | Preço estimado |
+| actual_price | numeric(14,2) | Preço real |
+| status | text | Status |
+
+## 4. Tipos de domínio
+
+```sql
+CREATE TYPE data_scope AS ENUM (
+  'personal',
+  'shared'
+);
+
+CREATE TYPE transaction_type AS ENUM (
+  'income',
+  'expense'
+);
+
+CREATE TYPE project_type AS ENUM (
+  'wedding',
+  'construction',
+  'home'
+);
+
+CREATE TYPE task_status AS ENUM (
+  'todo',
+  'in_progress',
+  'done'
+);
+```
+
+## 5. Relacionamentos
+
+```mermaid
+erDiagram
+    HOUSEHOLDS ||--o{ HOUSEHOLD_MEMBERS : contains
+    HOUSEHOLDS ||--o{ FINANCIAL_ACCOUNTS : owns
+    HOUSEHOLDS ||--o{ TRANSACTIONS : contains
+    HOUSEHOLDS ||--o{ SAVINGS_GOALS : owns
+    HOUSEHOLDS ||--o{ PROJECTS : contains
+    HOUSEHOLDS ||--o{ TASKS : contains
+    HOUSEHOLDS ||--o{ PURCHASES : contains
+
+    FINANCIAL_ACCOUNTS ||--o{ TRANSACTIONS : records
+    PROJECTS ||--o{ TRANSACTIONS : receives
+    PROJECTS ||--o{ TASKS : organizes
+    PROJECTS ||--o{ PURCHASES : organizes
+```
+
+## 6. Segurança e RLS
+
+Todas as tabelas de negócio devem possuir RLS habilitado.
+
+As políticas devem validar:
+
+1. O usuário está autenticado.
+2. O usuário pertence ao household do registro.
+3. O registro pertence ao escopo individual ou compartilhado correto.
+4. O usuário possui autorização para executar a operação.
+5. O usuário não consegue alterar `household_id` ou `owner_id` para obter acesso indevido.
+
+Regras para dados individuais:
+
+```text
+Usuário pertence ao household
+AND
+registro.owner_id = auth.uid()
+```
+
+Regras para dados compartilhados:
+
+```text
+Usuário pertence ao registro.household_id
+AND
+registro.scope = 'shared'
+```
+
+Essas condições são conceituais. As políticas reais devem ser implementadas e testadas separadamente para cada operação CRUD.
+
+## 7. Integridade referencial
+
+Relacionamentos entre entidades devem garantir que os registros pertençam ao mesmo household.
+
+Exemplo: uma transação não pode estar vinculada a uma conta ou projeto de outro household.
+
+Uma estratégia é utilizar chaves únicas compostas e foreign keys compostas envolvendo `household_id`.
+
+## 8. Evoluções futuras
+
+Entidades que poderão ser adicionadas:
+
+- `transfers`
+- `goal_contributions`
+- `wedding_guests`
+- `wedding_suppliers`
+- `construction_stages`
+- `construction_materials`
+- `rooms`
+- `documents`
+- `purchase_installments`
+
+Não implementar essas entidades até que exista necessidade funcional.
