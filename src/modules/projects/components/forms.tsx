@@ -141,7 +141,7 @@ export function ProjectControls({ project }: { project: Project }) {
       <div className="flex gap-4">
         <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar projeto"}</button>
         <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
-          if (!window.confirm("Excluir este projeto? Projetos com tarefas não podem ser excluídos.")) return;
+          if (!window.confirm("Excluir este projeto? Projetos com tarefas ou compras vinculadas não podem ser excluídos.")) return;
           setPending(true);
           setMessage("");
           try {

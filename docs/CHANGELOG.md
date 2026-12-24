@@ -223,3 +223,34 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   bloqueada, household imutável e chaves compostas para projeto e responsável.
 - Essas verificações de configuração não substituem o teste funcional e o
   isolamento entre usuários autenticados no Supabase.
+
+## 2026-12-24 — Sprint 4 preparada localmente
+
+- Implementadas compras compartilhadas, com categoria, ambiente e projeto
+  opcionais, preços e status planejada, em pesquisa ou comprada. Projetos com
+  compras vinculadas não podem ser excluídos até remover ou mover os vínculos.
+- Implementadas metas individuais e compartilhadas, com criador responsável e
+  contribuições positivas imutáveis. A primeira ultrapassagem do objetivo,
+  inclusive por redução dele, requer justificativa. Exclusão permanente da meta
+  e de seu histórico exige confirmação na interface, conforme escolha recebida.
+- Criadas políticas RLS, chaves compostas e operações transacionais com bloqueio
+  da meta para manter saldo, histórico e regra de justificativa coerentes.
+- Passaram 40 testes, lint, tipos e build. Um servidor temporário confirmou
+  redirecionamento HTTP 307 ao login em compras e metas sem sessão. O build
+  manteve o aviso preexistente sobre lockfile fora do projeto.
+- Testes autenticados com dois membros e outro ambiente continuam pendentes,
+  assim como as validações das sprints anteriores e a associação financeira a
+  projetos.
+
+## 2026-12-24 — Migration de compras e metas no ambiente de testes
+
+- Com autorização explícita e confirmação de que o projeto rotulado como
+  `production` é de testes, conferidos o vínculo, o histórico, a ausência de
+  objetos conflitantes e a prévia contendo apenas a migration da Sprint 4.
+- Aplicada a migration sem alterar o Vault. Confirmados seu registro, RLS nas
+  três tabelas, views com `security_invoker`, leitura anônima bloqueada e
+  privilégios que impedem alteração direta do saldo, da justificativa e das
+  contribuições. A função de contribuição é executável por membros autenticados,
+  mas não por usuários anônimos.
+- Essas verificações de configuração não substituem o teste funcional, de
+  concorrência e de isolamento entre usuários autenticados no Supabase.

@@ -220,6 +220,11 @@ Veja [PROJECTS](./PROJECTS.md).
 - [ ] Metas financeiras.
 - [ ] Acompanhamento.
 
+Compras, metas e histórico de contribuições estão implementados localmente e
+validados com testes de integridade e isolamento. A migration foi aplicada ao
+Supabase de testes autorizado, mas os fluxos autenticados continuam pendentes.
+Veja [PLANNING](./PLANNING.md).
+
 ### Sprint 5 — Dashboard e entrega
 
 - [ ] Dashboard.

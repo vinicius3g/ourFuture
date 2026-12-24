@@ -20,8 +20,8 @@ O responsável, se selecionado, deve ser membro do ambiente. Os status são
 movidas para outro projeto do mesmo ambiente ou excluídas.
 
 Projetos e tarefas são compartilhados entre os membros. A exclusão de um
-projeto é bloqueada enquanto houver tarefas vinculadas; remova ou mova as
-tarefas primeiro. Listagens são paginadas em 25 itens. A lista de destinos ao
+projeto é bloqueada enquanto houver tarefas ou compras vinculadas; remova ou
+mova os vínculos primeiro. Listagens são paginadas em 25 itens. A lista de destinos ao
 mover tarefas suporta até 1.000 projetos; se excedida, o detalhe informa erro
 em vez de omitir opções silenciosamente.
 

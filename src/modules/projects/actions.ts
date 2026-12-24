@@ -50,7 +50,7 @@ export async function deleteProject(id: string): Promise<Result> {
   const { data, error } = await current.supabase.from("projects").delete().eq("id", id).select("id").maybeSingle();
   if (error || !data) {
     if (error) console.error("Falha ao excluir projeto:", error.code);
-    return { ok: false, message: error?.code === "23503" ? "Remova ou mova as tarefas antes de excluir o projeto." : "Não foi possível excluir o projeto." };
+    return { ok: false, message: error?.code === "23503" ? "Remova ou mova as tarefas e compras vinculadas antes de excluir o projeto." : "Não foi possível excluir o projeto." };
   }
   revalidatePath("/projetos");
   return { ok: true, message: "Projeto excluído." };

@@ -102,13 +102,26 @@ Representa metas financeiras.
 | id | uuid | Identificador |
 | household_id | uuid | Ambiente |
 | owner_id | uuid | Proprietário |
+| created_by | uuid | Responsável que criou a meta |
+| description | text | Descrição |
 | name | text | Nome |
 | target_amount | numeric(14,2) | Valor desejado |
 | current_amount | numeric(14,2) | Valor acumulado |
 | target_date | date | Data objetivo |
 | scope | data_scope | Individual ou compartilhado |
+| over_target_reason | text | Justificativa da primeira ultrapassagem |
 
-Evolução futura: criar uma tabela `goal_contributions` para registrar cada contribuição e calcular o saldo acumulado.
+Metas individuais são visíveis somente ao titular; compartilhadas são visíveis
+aos membros. O criador é o responsável. A contribuição é registrada na tabela
+`goal_contributions`, com autor, valor decimal positivo, justificativa opcional e
+data. Contribuições não podem ser alteradas ou excluídas individualmente.
+Excluir uma meta apaga também seu histórico, após confirmação na interface.
+
+Operações transacionais bloqueiam a meta durante contribuições ou alteração do
+objetivo, mantendo saldo e histórico coerentes. Na primeira vez que o saldo
+ultrapassar o objetivo, inclusive ao reduzi-lo, uma justificativa é obrigatória
+e permanece registrada mesmo se o objetivo mudar novamente. Views com
+`security_invoker` retornam valores como texto decimal.
 
 ### projects
 
@@ -130,7 +143,7 @@ Representa projetos do casal.
 Projetos são compartilhados entre membros do household. O orçamento é opcional,
 não negativo e transmitido como texto decimal na view `project_list`, que usa
 `security_invoker`. Uma previsão não pode preceder o início. Excluir projeto
-com tarefas é bloqueado.
+com tarefas ou compras vinculadas é bloqueado.
 
 ### tasks
 
@@ -168,6 +181,11 @@ Representa itens da lista de compras.
 | estimated_price | numeric(14,2) | Preço estimado |
 | actual_price | numeric(14,2) | Preço real |
 | status | text | Status |
+| created_at / updated_at | timestamptz | Criação e atualização |
+
+Compras são compartilhadas no household e podem ter projeto opcional do mesmo
+ambiente. Os preços são opcionais, não negativos e apresentados como texto
+decimal pela view `purchase_list`. Status: planejada, em pesquisa ou comprada.
 
 ## 4. Tipos de domínio
 
@@ -209,6 +227,7 @@ erDiagram
     HOUSEHOLDS ||--o{ FINANCIAL_ACCOUNTS : owns
     HOUSEHOLDS ||--o{ TRANSACTIONS : contains
     HOUSEHOLDS ||--o{ SAVINGS_GOALS : owns
+    SAVINGS_GOALS ||--o{ GOAL_CONTRIBUTIONS : contains
     HOUSEHOLDS ||--o{ PROJECTS : contains
     HOUSEHOLDS ||--o{ TASKS : contains
     HOUSEHOLDS ||--o{ PURCHASES : contains
@@ -262,7 +281,6 @@ Uma estratégia é utilizar chaves únicas compostas e foreign keys compostas en
 Entidades que poderão ser adicionadas:
 
 - `transfers`
-- `goal_contributions`
 - `wedding_guests`
 - `wedding_suppliers`
 - `construction_stages`

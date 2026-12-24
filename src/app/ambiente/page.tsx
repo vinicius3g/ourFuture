@@ -62,6 +62,8 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
       {membership.data.role === "owner" && parsedMembers.data.length < 2 && <HouseholdInvite />}
       <Link href="/financeiro" className="inline-block text-emerald-800 underline">Acessar financeiro</Link>
       <Link href="/projetos" className="inline-block text-emerald-800 underline">Acessar projetos</Link>
+      <Link href="/compras" className="inline-block text-emerald-800 underline">Acessar compras</Link>
+      <Link href="/metas" className="inline-block text-emerald-800 underline">Acessar metas</Link>
       <SignOut />
     </div>
   );
