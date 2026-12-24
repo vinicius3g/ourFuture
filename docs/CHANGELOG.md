@@ -48,3 +48,107 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   credenciais e resposta não foram registrados.
 - Nenhuma alteração foi aplicada ao banco remoto. A conexão verificada não
   comprova funcionamento de login, convites, RLS ou operações de dados.
+
+## 2026-12-24 — Sprint 1 preparada localmente
+
+- Confirmado que não havia migrations; criada migration para ambientes,
+  membros, convites, políticas RLS e operações autorizadas no banco.
+- Criados clientes SSR, renovação de sessão, login, logout, recuperação de senha
+  e confirmação de links; rotas privadas exigem identidade verificada.
+- Implementados criação de ambiente e convite por e-mail no servidor, conforme
+  escolha da pessoa responsável. A chave administrativa não é exposta ao cliente.
+- Criados testes com Vitest e PostgreSQL local via PGlite para isolamento,
+  permissões, convites e confirmação de links. `npm test` passou com 11 testes.
+- `npm run lint`, `npx tsc --noEmit` e `npm run build` passaram; as rotas públicas
+  e os redirecionamentos de acesso anônimo foram verificados por HTTP local.
+- Confirmado um remoto GitHub configurado, sem verificar sua disponibilidade.
+- Ainda não foram aplicadas migrations ao Supabase nem testados envio de e-mail,
+  login real ou RLS no projeto remoto. As variáveis para envio de convites ainda
+  precisam ser configuradas. Veja [AUTHENTICATION](./AUTHENTICATION.md).
+
+## 2026-12-24 — Migration no ambiente de testes
+
+- Com autorização explícita após confirmação do destino identificado pelo CLI
+  como branch `production` de um projeto de testes sem dados reais, vinculou-se
+  o Supabase CLI ao projeto indicado na configuração local.
+- A prévia indicou apenas a migration esperada e uma consulta de leitura não
+  encontrou conflitos de nomes. A migration foi aplicada sem atualizar o Vault.
+- Verificados no banco remoto o registro da migration, RLS nas três tabelas,
+  funções e permissões restritas. Uma leitura anônima pela API foi bloqueada.
+- Confirmada exigência de confirmação de e-mail; o cadastro público ainda está
+  habilitado e precisa ser desativado. Login, convites, recuperação e isolamento
+  com usuários reais de teste continuam pendentes de validação.
+- Inicializada a configuração local do Supabase CLI. Não foi enviado
+  `supabase config push` nem alterada a configuração remota do Auth.
+
+## 2026-12-24 — Restrição de cadastros
+
+- A pessoa responsável desativou o cadastro público e o acesso anônimo no
+  Supabase. A configuração pública do Auth confirmou ambos desativados e
+  a confirmação de e-mail habilitada.
+- A configuração dos templates, SMTP, chave administrativa local e os testes
+  de usuários e convites continuam pendentes.
+
+## 2026-12-24 — Configuração local de convites
+
+- A pessoa responsável adicionou a URL local e a chave administrativa ao arquivo
+  local ignorado pelo Git; foi verificada apenas a presença, sem expor a chave
+  nem validar suas permissões remotamente.
+- Acrescentado redirecionamento para confirmação quando o convite administrativo
+  inicial utilizar a URL raiz do site.
+
+## 2026-12-24 — E-mails padrão do Supabase
+
+- A edição de templates foi bloqueada no plano atual. Por escolha da pessoa
+  responsável, o fluxo foi adaptado para os e-mails padrão do Supabase.
+- O retorno da sessão pelo navegador exige confirmação explícita, remove o
+  fragmento do histórico e valida a sessão no Supabase antes de salvá-la.
+- Registrada como evolução futura a configuração de SMTP próprio. Links padrão
+  podem ser consumidos por verificadores automáticos de e-mail; o serviço SMTP
+  padrão também restringe destinatários e volume.
+- Pendente configurar os destinos `/auth/retorno` e `/auth/retorno/**` no
+  Supabase e validar o fluxo completo com usuários de teste.
+
+## 2026-12-24 — Validação do retorno padrão
+
+- A pessoa responsável informou ter adicionado os destinos de retorno no
+  Supabase. O código foi validado com 13 testes, lint, verificação de tipos e
+  build.
+- Em navegador local, um retorno simulado exibiu a confirmação e removeu o
+  fragmento da URL. Isso não substitui o teste de um e-mail e sessão reais.
+- Continuam pendentes o convite inicial, os fluxos reais com dois usuários e
+  o teste de isolamento autenticado no Supabase.
+
+## 2026-12-24 — Primeiro acesso real
+
+- A pessoa responsável informou ter aceitado o convite inicial, definido a
+  senha e criado o ambiente pelo aplicativo.
+- Consulta de leitura ao projeto de testes confirmou um ambiente e um membro
+  responsável, sem registrar identificadores ou endereços.
+- O convite ao segundo usuário, recuperação, logout e isolamento autenticado
+  entre usuários ainda precisam de testes completos.
+
+## 2026-12-24 — Convite pendente
+
+- Consulta agregada confirmou que existe um convite válido pendente; ainda não
+  há segundo membro nem aceite registrado. Não foram lidos endereços.
+- O aceite no aplicativo precisa ser confirmado antes de considerar o fluxo
+  de dois usuários concluído.
+
+## 2026-12-24 — Limite de envio
+
+- O terminal informou `over_email_send_rate_limit`: o Supabase recusou novas
+  mensagens por limite de envio. A consulta posterior confirmou que as
+  reservas malsucedidas foram canceladas e não há segundo membro.
+- A interface agora diferencia limite de envio e destinatário não autorizado,
+  e informa caso o cancelamento de uma reserva falhe.
+- Ajustadas as páginas autenticadas para aguardar a requisição antes de
+  inicializar o cliente, conforme o aviso de prerenderização do Next.js.
+- Verificados 16 testes, lint, tipos e build. O envio deverá ser repetido após
+  o limite expirar; SMTP próprio permanece como evolução futura.
+
+## 2026-12-24 — Login e logout
+
+- A pessoa responsável confirmou saída e novo login com a conta inicial.
+- Após recarregar a aplicação, informou que o aviso de renderização não
+  reapareceu.

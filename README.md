@@ -1,8 +1,9 @@
 # Our Future
 
 Aplicação privada de planejamento financeiro e organização da vida a dois.
-O projeto está em fase inicial; autenticação e módulos do MVP ainda não estão
-implementados.
+O projeto está em fase inicial. A autenticação da Sprint 1 está implementada,
+mas ainda precisa de configuração e validação no Supabase; os demais módulos
+do MVP ainda não estão disponíveis.
 
 ## Desenvolvimento local
 
@@ -19,8 +20,11 @@ a chave pública. Não inclua chaves administrativas ou credenciais no código.
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 
+Consulte [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) antes de configurar
+autenticação, convites e migrations.
 Consulte [docs/README.md](docs/README.md) para os requisitos, arquitetura e
 ordem de implementação, e [docs/CHANGELOG.md](docs/CHANGELOG.md) para o histórico.

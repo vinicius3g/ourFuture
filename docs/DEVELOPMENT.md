@@ -156,24 +156,31 @@ docs: update architecture documentation
 - [ ] Criar repositório GitHub.
 - [x] Dispor de projeto Supabase de desenvolvimento existente.
 - [x] Configurar variáveis de ambiente locais.
-- [ ] Configurar cliente Supabase.
+- [x] Configurar cliente Supabase.
 - [x] Configurar estrutura inicial.
-- [ ] Preparar migrations.
+- [x] Preparar migrations.
 
-Fundação local validada com lint e build. O endpoint do Supabase Auth respondeu
-com as variáveis locais. Existe um cliente de navegador, mas a autenticação no
-servidor e os fluxos completos ainda não estão implementados.
+Fundação local validada com lint e build. Existe um remoto GitHub configurado
+no Git, mas sua disponibilidade não foi verificada. A migration inicial foi
+aplicada ao projeto Supabase de testes autorizado; RLS, privilégios e bloqueio
+de leitura anônima foram verificados.
 
 ### Sprint 1 — Autenticação e segurança
 
-- [ ] Login.
-- [ ] Logout.
+- [x] Login.
+- [x] Logout.
 - [ ] Recuperação de acesso.
-- [ ] Household.
+- [x] Household.
 - [ ] Household members.
 - [ ] Convite do segundo usuário.
 - [ ] RLS inicial.
 - [ ] Testes de autorização.
+
+O código desses fluxos está preparado localmente, com testes de autorização
+em PostgreSQL local. Login, logout e criação do primeiro ambiente foram
+confirmados no projeto de testes. Os demais itens permanecem abertos até
+validar e-mails, isolamento e fluxos completos no Supabase. Veja
+[AUTHENTICATION](./AUTHENTICATION.md).
 
 ### Sprint 2 — Financeiro
 

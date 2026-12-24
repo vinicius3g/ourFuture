@@ -35,6 +35,7 @@ A proposta é construir uma plataforma evolutiva, começando com um MVP funciona
 | [ROADMAP](./ROADMAP.md) | Planejamento de evolução |
 | [INFRAESTRUCTURE](./INFRAESTRUCTURE.md) | Stack, hospedagem e custos |
 | [DEVELOPMENT](./DEVELOPMENT.md) | Padrões e fluxo de desenvolvimento |
+| [AUTHENTICATION](./AUTHENTICATION.md) | Configuração e validação da autenticação |
 | [CHANGELOG](./CHANGELOG.md) | Registro de alterações, validações e bloqueios |
 
 ## Stack principal
