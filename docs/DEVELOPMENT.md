@@ -206,6 +206,12 @@ Veja [FINANCE](./FINANCE.md).
 - [ ] Prazos.
 - [ ] Status.
 
+Projetos e tarefas foram implementados localmente e validados com testes de
+isolamento, regras, lint, tipos e build. A migration foi aplicada ao Supabase
+de testes autorizado, mas os fluxos com usuários autenticados ainda precisam
+ser testados. Os itens permanecem abertos até essas validações.
+Veja [PROJECTS](./PROJECTS.md).
+
 ### Sprint 4 — Compras e metas
 
 - [ ] Lista de compras.

@@ -196,3 +196,30 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   a obrigatoriedade, a chave de membro e a ausência de permissões de inserção ou
   alteração direta do responsável. Os 25 testes, lint, tipos e build passaram
   após a mudança; a validação funcional autenticada continua pendente.
+
+## 2026-12-24 — Sprint 3 preparada localmente
+
+- Criados projetos compartilhados e tarefas vinculadas, com tipos, orçamento
+  decimal, datas, status e responsável opcional do mesmo ambiente. A pessoa
+  responsável escolheu status de projeto planejado, em andamento e concluído,
+  e bloqueio de exclusão de projeto com tarefas.
+- Implementadas rotas, formulários, criação, edição, exclusão, movimentação de
+  tarefas, paginação, validação e políticas RLS com chaves compostas para
+  impedir associações entre ambientes.
+- Passaram 32 testes, lint, tipos e build. Um servidor temporário confirmou
+  redirecionamento HTTP 307 ao login em ambas as rotas de projetos sem sessão.
+  O build manteve o aviso preexistente sobre lockfile fora do projeto.
+- Testes autenticados com dois membros e outro ambiente permanecem pendentes,
+  assim como as validações das Sprints 1 e 2. A associação financeira a projetos
+  não foi antecipada: precisa preservar a privacidade dos lançamentos individuais.
+
+## 2026-12-24 — Migration de projetos no ambiente de testes
+
+- Com autorização explícita e confirmação de que o projeto rotulado como
+  `production` é de testes, conferidos o vínculo, o histórico, a ausência de
+  objetos conflitantes e a prévia contendo apenas a migration da Sprint 3.
+- Aplicada a migration sem alterar o Vault. Confirmados seu registro, RLS e
+  quatro políticas em cada tabela, view com `security_invoker`, leitura anônima
+  bloqueada, household imutável e chaves compostas para projeto e responsável.
+- Essas verificações de configuração não substituem o teste funcional e o
+  isolamento entre usuários autenticados no Supabase.

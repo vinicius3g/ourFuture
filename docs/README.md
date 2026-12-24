@@ -37,6 +37,7 @@ A proposta é construir uma plataforma evolutiva, começando com um MVP funciona
 | [DEVELOPMENT](./DEVELOPMENT.md) | Padrões e fluxo de desenvolvimento |
 | [AUTHENTICATION](./AUTHENTICATION.md) | Configuração e validação da autenticação |
 | [FINANCE](./FINANCE.md) | Uso, regras e validação pendente do financeiro |
+| [PROJECTS](./PROJECTS.md) | Projetos, tarefas e validação pendente |
 | [CHANGELOG](./CHANGELOG.md) | Registro de alterações, validações e bloqueios |
 
 ## Stack principal

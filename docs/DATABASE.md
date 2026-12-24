@@ -122,9 +122,15 @@ Representa projetos do casal.
 | description | text | Descrição |
 | type | project_type | Tipo |
 | budget | numeric(14,2) | Orçamento |
-| status | text | Status |
+| status | project_status | Planejado, em andamento ou concluído |
 | start_date | date | Início |
 | target_date | date | Previsão |
+| created_at / updated_at | timestamptz | Criação e atualização |
+
+Projetos são compartilhados entre membros do household. O orçamento é opcional,
+não negativo e transmitido como texto decimal na view `project_list`, que usa
+`security_invoker`. Uma previsão não pode preceder o início. Excluir projeto
+com tarefas é bloqueado.
 
 ### tasks
 
@@ -140,6 +146,12 @@ Representa tarefas.
 | description | text | Descrição |
 | status | task_status | Status |
 | due_date | date | Prazo |
+| created_at / updated_at | timestamptz | Criação e atualização |
+
+Toda tarefa pertence a um projeto do mesmo household; seu responsável é
+opcional e, quando informado, deve ser membro do mesmo ambiente. Os membros
+podem editar, mover e excluir tarefas. As chaves estrangeiras compostas, RLS e
+privilégios restritos de coluna garantem isolamento também fora da interface.
 
 ### purchases
 
@@ -174,6 +186,12 @@ CREATE TYPE project_type AS ENUM (
   'wedding',
   'construction',
   'home'
+);
+
+CREATE TYPE project_status AS ENUM (
+  'planned',
+  'in_progress',
+  'done'
 );
 
 CREATE TYPE task_status AS ENUM (
