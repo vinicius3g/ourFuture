@@ -152,3 +152,47 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
 - A pessoa responsável confirmou saída e novo login com a conta inicial.
 - Após recarregar a aplicação, informou que o aviso de renderização não
   reapareceu.
+
+## 2026-12-24 — Sprint 2 financeira preparada localmente
+
+- Criadas tabelas de contas e lançamentos, políticas RLS, restrições de
+  integridade e view de histórico na migration financeira local. A escolha
+  confirmada foi que cada lançamento tem o mesmo escopo de sua conta.
+- Implementados cadastro de contas, receitas e despesas, edição e exclusão,
+  histórico com filtros e paginação, e proteção de rota. Valores são tratados
+  como texto decimal na aplicação, sem conversão para ponto flutuante.
+- Criados testes locais para validação de valores e datas, operações, filtros,
+  paginação, RLS e tentativas de acesso ou alteração indevidos.
+- Validados 25 testes, lint, tipos e build. No servidor local temporário, acesso
+  anônimo a `/financeiro` retornou redirecionamento HTTP 307 para o login.
+  O build manteve o aviso preexistente sobre um lockfile fora do projeto.
+- Testes autenticados com dois membros e outro ambiente continuam pendentes, assim
+  como a futura associação a projetos. As pendências da Sprint 1 continuam abertas.
+
+## 2026-12-24 — Migration financeira no projeto de testes
+
+- Com autorização explícita e confirmação de que o projeto rotulado como
+  `production` é de testes, conferidos o vínculo, o histórico de migrations,
+  a ausência de objetos conflitantes e a prévia da operação.
+- Aplicada somente a migration financeira, sem atualizar o Vault. Confirmados
+  seu registro, RLS e políticas em ambas as tabelas, view com `security_invoker`,
+  bloqueio de leitura anônima da view e proibição de alterar household,
+  proprietário e escopo por privilégios de coluna.
+- As verificações remotas foram de configuração; não substituem testes reais
+  de cadastro, edição, exclusão e isolamento entre usuários autenticados.
+
+## 2026-12-24 — Responsável pelo lançamento
+
+- Por escolha da pessoa responsável, o criador de um lançamento é registrado
+  automaticamente como responsável, inclusive para lançamentos compartilhados;
+  edições não alteram esse vínculo.
+- Criada segunda migration local para o vínculo imutável e sua exibição no
+  histórico. A migration interrompe a operação se houver lançamentos anteriores,
+  pois seu criador não pode ser atribuído com segurança. Uma contagem de leitura
+  no projeto de testes indicou zero lançamentos no momento da verificação.
+- Com autorização específica, reconfirmados o destino, zero lançamentos e uma
+  prévia contendo apenas essa migration. Ela foi aplicada sem alterar o Vault.
+- Confirmados remotamente o registro da migration, o valor padrão `auth.uid()`,
+  a obrigatoriedade, a chave de membro e a ausência de permissões de inserção ou
+  alteração direta do responsável. Os 25 testes, lint, tipos e build passaram
+  após a mudança; a validação funcional autenticada continua pendente.

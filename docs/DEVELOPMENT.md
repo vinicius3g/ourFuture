@@ -153,7 +153,7 @@ docs: update architecture documentation
 - [x] Configurar TypeScript.
 - [x] Configurar Tailwind.
 - [x] Configurar shadcn/ui.
-- [ ] Criar repositório GitHub.
+- [x] Criar repositório GitHub.
 - [x] Dispor de projeto Supabase de desenvolvimento existente.
 - [x] Configurar variáveis de ambiente locais.
 - [x] Configurar cliente Supabase.
@@ -190,6 +190,13 @@ validar e-mails, isolamento e fluxos completos no Supabase. Veja
 - [ ] Histórico.
 - [ ] Filtros.
 - [ ] Separação individual e compartilhada.
+
+Implementação local preparada para contas e lançamentos, com filtros e paginação,
+e testes locais de integridade e isolamento. A migration foi aplicada ao projeto
+Supabase de testes autorizado, assim como a segunda migration que registra o
+criador como responsável. Os itens permanecem abertos até validar os fluxos
+autenticados no Supabase. A associação a projetos depende de uma sprint futura.
+Veja [FINANCE](./FINANCE.md).
 
 ### Sprint 3 — Projetos e organização
 

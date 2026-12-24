@@ -44,6 +44,7 @@ export async function proxy(request: NextRequest) {
   }
   const protectedPath =
     request.nextUrl.pathname.startsWith("/ambiente") ||
+    request.nextUrl.pathname.startsWith("/financeiro") ||
     request.nextUrl.pathname.startsWith("/definir-senha");
 
   if (protectedPath && !data?.claims) {

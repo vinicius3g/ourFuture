@@ -56,6 +56,8 @@ Representa contas financeiras.
 | created_at | timestamptz | Criação |
 
 Contas compartilhadas devem utilizar `owner_id = NULL`.
+Na implementação da Sprint 2, contas individuais pertencem ao usuário autenticado.
+Contas podem ser criadas e consultadas; edição e exclusão ainda não estão disponíveis.
 
 ### transactions
 
@@ -67,13 +69,29 @@ Representa receitas e despesas.
 | household_id | uuid | Ambiente |
 | account_id | uuid | Conta financeira |
 | owner_id | uuid | Proprietário |
-| project_id | uuid | Projeto relacionado |
+| created_by | uuid | Responsável: membro que criou o lançamento |
+| project_id | uuid | Projeto relacionado (planejado; ainda não implementado) |
 | description | text | Descrição |
 | amount | numeric(14,2) | Valor |
 | type | transaction_type | Receita ou despesa |
 | scope | data_scope | Individual ou compartilhado |
 | occurred_at | timestamptz | Data da movimentação |
 | created_at | timestamptz | Criação |
+
+Na migration financeira local, todo lançamento herda o household, o escopo e o
+proprietário da conta. Chaves estrangeiras compostas e RLS garantem a
+correspondência; `household_id`, `scope` e `owner_id` não podem ser alterados.
+Membros podem editar e excluir lançamentos compartilhados; lançamentos individuais
+ficam restritos ao titular. Os valores são positivos e não aceitam `NaN`.
+
+A view `transaction_history` respeita a RLS de quem consulta e devolve o valor
+decimal como texto, preservando centavos no JavaScript. As datas são tratadas
+como dias UTC, entre 1900-01-01 e 9998-12-31. A associação a projetos ainda não foi implementada. Por decisão da pessoa
+responsável pelo projeto, o responsável pelo lançamento é seu criador, definido
+automaticamente e imutável. A migration financeira inicial foi aplicada ao
+Supabase de testes, assim como a migration adicional que registra o criador.
+Essa segunda migration se recusa a prosseguir se houver lançamentos
+preexistentes cujo criador não possa ser inferido.
 
 ### savings_goals
 

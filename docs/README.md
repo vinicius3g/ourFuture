@@ -36,6 +36,7 @@ A proposta é construir uma plataforma evolutiva, começando com um MVP funciona
 | [INFRAESTRUCTURE](./INFRAESTRUCTURE.md) | Stack, hospedagem e custos |
 | [DEVELOPMENT](./DEVELOPMENT.md) | Padrões e fluxo de desenvolvimento |
 | [AUTHENTICATION](./AUTHENTICATION.md) | Configuração e validação da autenticação |
+| [FINANCE](./FINANCE.md) | Uso, regras e validação pendente do financeiro |
 | [CHANGELOG](./CHANGELOG.md) | Registro de alterações, validações e bloqueios |
 
 ## Stack principal

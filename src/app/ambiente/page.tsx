@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { z } from "zod";
@@ -59,6 +60,7 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
         </ul>
       </section>
       {membership.data.role === "owner" && parsedMembers.data.length < 2 && <HouseholdInvite />}
+      <Link href="/financeiro" className="inline-block text-emerald-800 underline">Acessar financeiro</Link>
       <SignOut />
     </div>
   );
