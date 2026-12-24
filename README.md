@@ -1,8 +1,8 @@
 <div align="center">
   <img
     src="./docs/assets/our-future-banner.png"
-    alt="Our Future Logo"
-    width="220"
+    alt="Our Future - Plan together. Build together. Grow together."
+    width="100%"
   />
 </div>
 
