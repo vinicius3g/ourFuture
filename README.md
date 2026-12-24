@@ -1,3 +1,11 @@
+<div align="center">
+  <img
+    src="./docs/assets/our-future-banner.png"
+    alt="Our Future Logo"
+    width="220"
+  />
+</div>
+
 # Our Future
 
 Aplicação privada de planejamento financeiro e organização da vida a dois.
