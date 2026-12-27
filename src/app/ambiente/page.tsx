@@ -51,6 +51,13 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
   return (
     <div className="space-y-8">
       <h2 className="text-xl font-medium">{parsedHousehold.data.name}</h2>
+      <nav className="flex flex-wrap gap-4 text-sm" aria-label="Navegação principal">
+        <Link className="text-emerald-800 underline" href="/dashboard">Dashboard</Link>
+        <Link className="text-emerald-800 underline" href="/financeiro">Financeiro</Link>
+        <Link className="text-emerald-800 underline" href="/projetos">Projetos</Link>
+        <Link className="text-emerald-800 underline" href="/compras">Compras</Link>
+        <Link className="text-emerald-800 underline" href="/metas">Metas</Link>
+      </nav>
       <section>
         <h3 className="font-semibold">Membros</h3>
         <ul className="list-inside list-disc">
@@ -60,10 +67,6 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
         </ul>
       </section>
       {membership.data.role === "owner" && parsedMembers.data.length < 2 && <HouseholdInvite />}
-      <Link href="/financeiro" className="inline-block text-emerald-800 underline">Acessar financeiro</Link>
-      <Link href="/projetos" className="inline-block text-emerald-800 underline">Acessar projetos</Link>
-      <Link href="/compras" className="inline-block text-emerald-800 underline">Acessar compras</Link>
-      <Link href="/metas" className="inline-block text-emerald-800 underline">Acessar metas</Link>
       <SignOut />
     </div>
   );

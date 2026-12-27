@@ -35,6 +35,7 @@ describe("compras, metas e contribuições no banco", () => {
     for (const migration of [
       "20261224150000_households.sql", "20261224170000_finance.sql",
       "20261224180000_finance_creator.sql", "20261224190000_projects.sql", "20261224200000_purchases_goals.sql",
+      "20261226190000_fix_personal_goal_contributions_rls.sql",
     ]) await db.exec(await readFile(`supabase/migrations/${migration}`, "utf8"));
     await db.exec(`
       insert into public.households (id, name) values ('${household}', 'Casa'), ('${otherHousehold}', 'Outro');

@@ -16,6 +16,9 @@ e os documentos relevantes à tarefa.
   [produto](docs/PRD.md) e a modelagem e segurança em [banco de dados](docs/DATABASE.md).
 - Dados individuais e compartilhados exigem isolamento no banco, com RLS e testes
   de autorização; esconder elementos na interface não substitui autorização.
+- Registre vulnerabilidades e ajustes de segurança no arquivo local ignorado
+  `SECURITY-AUDIT.local.md`, detalhando risco, medidas, validações e pendências;
+  não o adicione ao Git nem inclua segredos ou dados reais.
 - Não registre segredos, dados financeiros reais ou credenciais. Não exponha
   chaves administrativas no cliente nem registre arquivos de ambiente privados.
 - Documente decisões, alterações, validações e bloqueios em

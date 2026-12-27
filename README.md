@@ -11,7 +11,7 @@
 Aplicação privada de planejamento financeiro e organização da vida a dois.
 O projeto está em fase inicial. A autenticação da Sprint 1 está implementada,
 mas ainda precisa de configuração e validação no Supabase; os demais módulos
-do MVP ainda não estão disponíveis.
+do MVP estão preparados localmente e o dashboard da Sprint 5 foi implementado.
 
 ## Desenvolvimento local
 

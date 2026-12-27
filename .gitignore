@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# private security audit
+/SECURITY-AUDIT.local.md
+
 # next.js
 /.next/
 /out/

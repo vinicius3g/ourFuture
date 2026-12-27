@@ -254,3 +254,32 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   mas não por usuários anônimos.
 - Essas verificações de configuração não substituem o teste funcional, de
   concorrência e de isolamento entre usuários autenticados no Supabase.
+
+## 2026-12-26 — Sprint 5 preparada localmente
+
+- Criado dashboard autenticado em `/dashboard`, com saldo mensal, receitas,
+  despesas, metas, projetos ativos, tarefas pendentes e compras planejadas.
+- O dashboard consulta apenas dados visíveis pelas RLS existentes e calcula
+  indicadores monetários em centavos inteiros, sem conversão de ponto flutuante.
+- O login agora direciona para o dashboard, e a navegação principal foi ampliada
+  para desktop e telas menores.
+- Adicionados testes unitários do módulo e testes Playwright de smoke para a
+  página pública e proteção de rotas privadas.
+- `npm run lint`, `npx tsc --noEmit`, `npm run build`, 43 testes Vitest e dois
+  testes Playwright passaram localmente.
+- A revisão de segurança apontou possível exposição de contribuições pessoais e
+  motivou a migration local `20261226190000_fix_personal_goal_contributions_rls.sql`.
+  Verificação posterior não reproduziu a exposição; veja a retificação abaixo.
+- Validação autenticada com usuários reais e deploy permanecem pendentes.
+  Alterações de produção exigem confirmação explícita da pessoa responsável.
+
+## 2026-12-26 — Auditoria local e retificação
+
+- Criado registro de auditoria de segurança local, ignorado pelo Git, com riscos,
+  medidas, validações e pendências conhecidos. Não registrar dados sensíveis.
+- Retificada a conclusão anterior: teste local com as políticas originais não
+  reproduziu leitura de contribuições pessoais por outro membro; a subconsulta
+  já estava sujeita à RLS de metas. A migration adicional permanece como defesa
+  em profundidade e não foi aplicada remotamente.
+- O teste local verificou titular, parceiro, usuário externo e acesso anônimo;
+  a verificação autenticada no Supabase continua pendente.

@@ -31,7 +31,7 @@ export function AuthForm({ mode }: Props) {
           setMessage("Não foi possível entrar. Verifique suas credenciais e tente novamente.");
           return;
         }
-        router.replace("/ambiente");
+        router.replace("/dashboard");
         router.refresh();
         return;
       }

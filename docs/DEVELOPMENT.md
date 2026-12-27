@@ -227,12 +227,19 @@ Veja [PLANNING](./PLANNING.md).
 
 ### Sprint 5 — Dashboard e entrega
 
-- [ ] Dashboard.
-- [ ] Indicadores.
-- [ ] Responsividade.
-- [ ] Testes E2E.
-- [ ] Revisão de segurança.
+- [x] Dashboard.
+- [x] Indicadores.
+- [x] Responsividade.
+- [x] Testes E2E.
+- [x] Revisão de segurança.
 - [ ] Deploy.
+
+O dashboard consolidado foi preparado localmente em `/dashboard`, com resumo
+mensal de receitas e despesas, saldo, metas, projetos ativos, tarefas pendentes
+e compras planejadas. A interface usa layout responsivo e o login direciona ao
+dashboard. Foram adicionados testes unitários do resumo e testes Playwright para
+a página inicial e redirecionamentos anônimos. Foi realizada revisão de segurança
+local; validação autenticada e deploy permanecem pendentes.
 
 ## 9. Definition of Done
 
