@@ -93,6 +93,14 @@ Supabase de testes, assim como a migration adicional que registra o criador.
 Essa segunda migration se recusa a prosseguir se houver lançamentos
 preexistentes cujo criador não possa ser inferido.
 
+O dashboard utiliza `dashboard_financial_summary`, função `security invoker`
+que soma no PostgreSQL os lançamentos visíveis pela RLS, no mês UTC solicitado,
+e retorna receita, despesa e saldo do período como texto decimal. Não há limite
+de 1.000 linhas no cálculo. A migration
+`20261227040000_dashboard_financial_summary.sql` foi aplicada ao Supabase de
+testes autorizado. Um teste autenticado validou o saldo para titular e outro
+membro, respeitando o isolamento dos lançamentos individuais.
+
 ### savings_goals
 
 Representa metas financeiras.

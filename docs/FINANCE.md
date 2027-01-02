@@ -7,7 +7,9 @@ O módulo está implementado localmente e a migration
 Supabase de testes autorizado. A migration adicional
 `supabase/migrations/20261224180000_finance_creator.sql` também foi aplicada.
 A configuração remota de RLS e privilégios foi conferida,
-mas os fluxos autenticados ainda precisam ser validados. A Sprint 1
+e um teste autenticado com usuários sintéticos validou a criação de contas,
+receita e despesa e o isolamento básico do histórico e do resumo. Edição,
+exclusão, filtros e demais cenários ainda precisam ser validados. A Sprint 1
 também mantém pendências de convite, recuperação e validação com dois usuários.
 
 ## Uso

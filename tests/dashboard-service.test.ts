@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ createClient: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
 
-import { centsToDecimal, decimalToCents, loadDashboard } from "../src/modules/dashboard/service";
+import { loadDashboard } from "../src/modules/dashboard/service";
 
 const userId = "10000000-0000-4000-8000-000000000001";
 const householdId = "20000000-0000-4000-8000-000000000001";
@@ -25,18 +25,14 @@ function query(result: { data: unknown; error: { code: string } | null }) {
 beforeEach(() => vi.clearAllMocks());
 
 describe("dashboard", () => {
-  it("converte valores decimais sem ponto flutuante", () => {
-    expect(decimalToCents("123.45")).toBe(12345);
-    expect(centsToDecimal(12345)).toBe("123.45");
-    expect(centsToDecimal(-123)).toBe("-1.23");
-  });
-
   it("resume receitas, despesas e indicadores visiveis do ambiente", async () => {
     const membership = query({ data: { household_id: householdId }, error: null });
-    const transactions = query({ data: [
-      { amount: "100.00", type: "income", occurred_at: "2026-12-20T00:00:00Z" },
-      { amount: "25.50", type: "expense", occurred_at: "2026-12-21T00:00:00Z" },
-    ], error: null });
+    const rpc = vi.fn().mockReturnValue({
+      single: vi.fn().mockResolvedValue({
+        data: { income: "100000000000001.01", expenses: "25.50", balance: "99999999999975.51" },
+        error: null,
+      }),
+    });
     const projects = query({ data: [
       { id: "30000000-0000-4000-8000-000000000001", name: "Casa", status: "in_progress" },
     ], error: null });
@@ -51,9 +47,9 @@ describe("dashboard", () => {
     ], error: null });
     mocks.createClient.mockResolvedValue({
       auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } }, error: null }) },
+      rpc,
       from: vi.fn((name: string) => ({
         household_members: membership,
-        transaction_history: transactions,
         project_list: projects,
         tasks,
         purchase_list: purchases,
@@ -61,17 +57,25 @@ describe("dashboard", () => {
       })[name]),
     });
 
-    const result = await loadDashboard();
-    expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") throw new Error("Dashboard indisponivel");
-    expect(result.summary.income).toBe("100.00");
-    expect(result.summary.expenses).toBe("25.50");
-    expect(result.summary.balance).toBe("74.50");
-    expect(result.summary.activeProjects).toHaveLength(1);
-    expect(result.summary.pendingTasks).toHaveLength(1);
-    expect(result.summary.plannedPurchases).toHaveLength(1);
-    expect(result.summary.goals).toHaveLength(1);
-    expect(transactions.eq).toHaveBeenCalledWith("household_id", householdId);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
+    try {
+      const result = await loadDashboard();
+      expect(result.kind).toBe("ok");
+      if (result.kind !== "ok") throw new Error("Dashboard indisponivel");
+      expect(result.summary.income).toBe("100000000000001.01");
+      expect(result.summary.expenses).toBe("25.50");
+      expect(result.summary.balance).toBe("99999999999975.51");
+      expect(result.summary.activeProjects).toHaveLength(1);
+      expect(result.summary.pendingTasks).toHaveLength(1);
+      expect(result.summary.plannedPurchases).toHaveLength(1);
+      expect(result.summary.goals).toHaveLength(1);
+      expect(rpc).toHaveBeenCalledWith("dashboard_financial_summary", {
+        p_household_id: householdId,
+        p_start: "2026-12-01T00:00:00.000Z",
+        p_end: "2027-01-01T00:00:00.000Z",
+      });
+    } finally { vi.useRealTimers(); }
   });
 
   it("bloqueia resposta sem sessao", async () => {
@@ -80,5 +84,40 @@ describe("dashboard", () => {
       from: vi.fn(),
     });
     expect((await loadDashboard()).kind).toBe("unauthenticated");
+  });
+
+  it("informa erro quando o resumo financeiro não está disponível", async () => {
+    const membership = query({ data: { household_id: householdId }, error: null });
+    const empty = query({ data: [], error: null });
+    mocks.createClient.mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } }, error: null }) },
+      from: vi.fn((name: string) => name === "household_members" ? membership : empty),
+      rpc: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({ data: null, error: { code: "PGRST202" } }) }),
+    });
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const result = await loadDashboard();
+      expect(result.kind).toBe("error");
+      if (result.kind === "error") expect(result.message).toContain("configuração do banco");
+    } finally { logger.mockRestore(); }
+  });
+
+  it("rejeita meta inválida antes de calcular o progresso", async () => {
+    const membership = query({ data: { household_id: householdId }, error: null });
+    const empty = query({ data: [], error: null });
+    const goals = query({ data: [{
+      id: "60000000-0000-4000-8000-000000000001", name: "Reserva", scope: "shared",
+      target_amount: "0.00", current_amount: "0.00",
+    }], error: null });
+    mocks.createClient.mockResolvedValue({
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: userId } }, error: null }) },
+      from: vi.fn((name: string) => name === "household_members" ? membership : name === "goal_list" ? goals : empty),
+      rpc: vi.fn().mockReturnValue({ single: vi.fn().mockResolvedValue({
+        data: { income: "0.00", expenses: "0.00", balance: "0.00" }, error: null,
+      }) }),
+    });
+    const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+    try { expect((await loadDashboard()).kind).toBe("error"); }
+    finally { logger.mockRestore(); }
   });
 });

@@ -10,7 +10,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <article className="rounded-xl border bg-white p-5 shadow-sm">
       <p className="text-sm text-stone-600">{label}</p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
+      <p className="mt-2 break-words text-2xl font-semibold">R$ {value}</p>
     </article>
   );
 }
@@ -30,6 +30,7 @@ async function DashboardContent() {
         <Metric label="Receitas" value={formatAmount(summary.income)} />
         <Metric label="Despesas" value={formatAmount(summary.expenses)} />
       </section>
+      <p className="text-sm text-stone-600">Valores do mês atual em UTC, considerando apenas lançamentos visíveis a você.</p>
 
       <section className="grid gap-6 lg:grid-cols-2">
         <article className="rounded-xl border bg-white p-5 shadow-sm">
@@ -71,7 +72,7 @@ async function DashboardContent() {
             <ul className="space-y-3">
               {summary.pendingTasks.map((task) => (
                 <li key={task.id} className="flex justify-between gap-3 border-b pb-3 last:border-0 last:pb-0">
-                  <span>{task.title}</span>
+                  <Link className="break-words text-emerald-800 underline" href={`/projetos/${task.project_id}`}>{task.title}</Link>
                   {task.due_date && <time className="shrink-0 text-sm text-stone-600" dateTime={task.due_date}>{task.due_date.split("-").reverse().join("/")}</time>}
                 </li>
               ))}
@@ -96,6 +97,7 @@ async function DashboardContent() {
           )}
         </article>
       </section>
+      <p className="text-sm text-stone-600">As listas exibem até cinco itens; acesse cada módulo para consultar todos.</p>
     </div>
   );
 }

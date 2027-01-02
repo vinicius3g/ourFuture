@@ -4,8 +4,9 @@
 
 O módulo está implementado localmente; a migration
 `supabase/migrations/20261224190000_projects.sql` foi aplicada ao projeto
-Supabase de testes autorizado. RLS e privilégios foram conferidos, mas fluxos
-autenticados e isolamento entre usuários no Supabase ainda precisam ser validados.
+Supabase de testes autorizado. RLS e privilégios foram conferidos; um teste autenticado
+validou criação de projeto e tarefa e bloqueio de leitura de projeto por usuário
+de outro ambiente. As demais operações e cenários de isolamento permanecem pendentes.
 
 ## Uso e regras
 

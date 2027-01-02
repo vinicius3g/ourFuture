@@ -2,22 +2,21 @@ import "server-only";
 
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { dateSchema } from "@/modules/finance/schemas";
+import { dateSchema, scopeSchema } from "@/modules/finance/schemas";
 import { projectStatusSchema, taskStatusSchema } from "@/modules/projects/schemas";
 import { purchaseStatusSchema } from "@/modules/planning/schemas";
-import { scopeSchema } from "@/modules/finance/schemas";
 
 const decimal = z.string().regex(/^\d{1,12}\.\d{2}$/);
-const transactionRecord = z.object({
-  amount: decimal,
-  type: z.enum(["income", "expense"]),
-  occurred_at: z.string(),
+const financialSummaryRecord = z.object({
+  income: z.string().regex(/^\d+\.\d{2}$/),
+  expenses: z.string().regex(/^\d+\.\d{2}$/),
+  balance: z.string().regex(/^-?\d+\.\d{2}$/),
 });
 const goalRecord = z.object({
   id: z.uuid(),
   name: z.string(),
   scope: scopeSchema,
-  target_amount: decimal,
+  target_amount: decimal.refine((value) => /[1-9]/.test(value)),
   current_amount: decimal,
 });
 const projectRecord = z.object({
@@ -49,19 +48,6 @@ export type DashboardSummary = {
   goals: z.infer<typeof goalRecord>[];
 };
 
-export function decimalToCents(value: string) {
-  const [whole, fraction] = value.split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-}
-
-export function centsToDecimal(value: number) {
-  const negative = value < 0;
-  const absolute = Math.abs(value);
-  const whole = Math.floor(absolute / 100);
-  const fraction = String(absolute % 100).padStart(2, "0");
-  return `${negative ? "-" : ""}${whole}.${fraction}`;
-}
-
 export async function loadDashboard(): Promise<
   | { kind: "unauthenticated" }
   | { kind: "no-household" }
@@ -86,10 +72,10 @@ export async function loadDashboard(): Promise<
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
   const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
 
-  const [transactionsResult, projectsResult, tasksResult, purchasesResult, goalsResult] = await Promise.all([
-    supabase.from("transaction_history").select("amount, type, occurred_at")
-      .eq("household_id", householdId).gte("occurred_at", monthStart).lt("occurred_at", monthEnd)
-      .order("occurred_at", { ascending: false }).range(0, 999),
+  const [financialResult, projectsResult, tasksResult, purchasesResult, goalsResult] = await Promise.all([
+    supabase.rpc("dashboard_financial_summary", {
+      p_household_id: householdId, p_start: monthStart, p_end: monthEnd,
+    }).single(),
     supabase.from("project_list").select("id, name, status")
       .eq("household_id", householdId).neq("status", "done")
       .order("created_at", { ascending: false }).range(0, 4),
@@ -103,33 +89,26 @@ export async function loadDashboard(): Promise<
       .eq("household_id", householdId).order("created_at", { ascending: false }).range(0, 4),
   ]);
 
-  const transactions = z.array(transactionRecord).safeParse(transactionsResult.data);
+  const financial = financialSummaryRecord.safeParse(financialResult.data);
   const projects = z.array(projectRecord).safeParse(projectsResult.data);
   const tasks = z.array(taskRecord).safeParse(tasksResult.data);
   const purchases = z.array(purchaseRecord).safeParse(purchasesResult.data);
   const goals = z.array(goalRecord).safeParse(goalsResult.data);
 
-  if (transactionsResult.error || projectsResult.error || tasksResult.error || purchasesResult.error || goalsResult.error ||
-      !transactions.success || !projects.success || !tasks.success || !purchases.success || !goals.success) {
-    console.error("Falha ao carregar resumo do dashboard:", "resposta inválida ou consulta de dados");
-    return { kind: "error", message: "Não foi possível carregar o resumo." };
-  }
-
-  let income = 0;
-  let expenses = 0;
-  for (const transaction of transactions.data) {
-    const cents = decimalToCents(transaction.amount);
-    if (transaction.type === "income") income += cents;
-    else expenses += cents;
+  if (financialResult.error || projectsResult.error || tasksResult.error || purchasesResult.error || goalsResult.error ||
+      !financial.success || !projects.success || !tasks.success || !purchases.success || !goals.success) {
+    console.error("Falha ao carregar resumo do dashboard:", financialResult.error?.code ?? projectsResult.error?.code ??
+      tasksResult.error?.code ?? purchasesResult.error?.code ?? goalsResult.error?.code ?? "resposta inválida");
+    return { kind: "error", message: "Não foi possível carregar o resumo. Verifique a configuração do banco." };
   }
 
   return {
     kind: "ok",
     householdId,
     summary: {
-      income: centsToDecimal(income),
-      expenses: centsToDecimal(expenses),
-      balance: centsToDecimal(income - expenses),
+      income: financial.data.income,
+      expenses: financial.data.expenses,
+      balance: financial.data.balance,
       activeProjects: projects.data,
       pendingTasks: tasks.data,
       plannedPurchases: purchases.data,

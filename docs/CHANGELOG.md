@@ -283,3 +283,57 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   em profundidade e não foi aplicada remotamente.
 - O teste local verificou titular, parceiro, usuário externo e acesso anônimo;
   a verificação autenticada no Supabase continua pendente.
+
+## 2026-12-27 — Verificação da Definition of Done
+
+- Revisados os critérios de conclusão e registradas as evidências locais e
+  pendências integradas em [DEVELOPMENT](./DEVELOPMENT.md); os itens incompletos
+  da Sprint 5 permanecem abertos.
+- Corrigido o resumo financeiro do dashboard, que antes somava apenas os
+  primeiros 1.000 lançamentos e podia perder precisão em somas grandes. A nova
+  função SQL soma valores decimais no banco sob RLS e retorna texto; a migration
+  é local e precisa ser aplicada ao ambiente autorizado antes do dashboard.
+- Acrescentados testes com 1.001 lançamentos, valores acima do limite seguro de
+  inteiros do JavaScript, saldo negativo, limites do mês, diferentes titulares,
+  outro ambiente e acesso anônimo. O dashboard informa valores do mês em UTC,
+  escopo visível e limite de itens nas listas.
+- Playwright usa servidor próprio na porta 4179, sem reutilizar servidores
+  preexistentes; incluída verificação do login em 320 px.
+- Passaram 45 testes Vitest, três testes Playwright, lint, tipos e build. A
+  asserção adicional de saldo negativo passou no teste de banco direcionado.
+  O build manteve o aviso preexistente sobre lockfile fora do repositório.
+- Não foram aplicadas migrations remotas nem feitos testes autenticados no
+  Supabase, deploy ou alterações de produção.
+
+## 2026-12-27 — Migrations no Supabase de testes
+
+- Após confirmação de que o projeto vinculado, identificado pelo CLI como
+  `production`, é de testes sem dados reais, e autorização específica da pessoa
+  responsável, revisados o histórico e a prévia das duas migrations pendentes.
+- Aplicadas `20261226190000_fix_personal_goal_contributions_rls.sql` e
+  `20261227040000_dashboard_financial_summary.sql`, sem atualizar o Vault.
+- Confirmados o histórico remoto, a existência da política de contribuições e
+  a função de resumo como `security invoker`, executável por `authenticated`
+  e não por `anon`. A verificação de configuração não substitui testes
+  funcionais autenticados ou de isolamento.
+- Deploy não autorizado e não executado.
+
+## 2026-12-27 — Fluxos autenticados no ambiente de testes
+
+- Implementado E2E Playwright opt-in para o projeto de testes explicitamente
+  confirmado. Ele cria usuários e ambientes sintéticos isolados, sem enviar
+  e-mails, executa os fluxos e remove os registros criados pelo próprio teste.
+- Validados login e logout, dashboard, contas individuais e compartilhadas,
+  receita, despesa, projeto, tarefa, compra e meta. O teste verificou o resumo
+  financeiro e o isolamento de transações, metas e contribuições entre membros,
+  acesso a projeto por usuário de outro ambiente e bloqueio de alteração do
+  household. O segundo membro foi preparado administrativamente, portanto o
+  teste não valida o envio ou aceite de convites.
+- Verificada ausência de rolagem horizontal em oito telas autenticadas com 320,
+  768 e 1.280 px; isso não substitui uma revisão visual e de acessibilidade.
+- Passaram quatro testes Playwright, 45 testes Vitest, lint e tipos. Uma consulta
+  agregada confirmou a limpeza dos usuários e ambientes sintéticos após os
+  testes. O build local existente foi usado no E2E; não foi executado novo build.
+- Pendentes: convite e recuperação reais por e-mail, demais operações e cenários
+  de RLS, revisão visual e de acessibilidade, backup/restauração e deploy, que
+  não foi autorizado.

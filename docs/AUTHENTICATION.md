@@ -4,8 +4,9 @@
 
 O código da Sprint 1 foi testado localmente e a migration inicial foi aplicada
 ao projeto Supabase de testes autorizado. Foram verificados o histórico,
-as configurações de RLS e permissões e o bloqueio de leitura anônima. Os fluxos
-autenticados e de e-mail ainda precisam ser testados no Supabase real.
+as configurações de RLS e permissões e o bloqueio de leitura anônima. Login,
+logout e acesso autenticado foram testados com usuários sintéticos; os fluxos
+de convite e recuperação por e-mail ainda precisam ser validados no Supabase.
 Não utilize a aplicação com dados reais antes de concluir essas validações.
 
 ## Configuração local

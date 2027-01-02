@@ -4,8 +4,10 @@
 
 O módulo está implementado localmente; a migration
 `supabase/migrations/20261224200000_purchases_goals.sql` foi aplicada ao
-Supabase de testes autorizado. RLS e privilégios foram conferidos, mas os testes
-autenticados com dois membros e outro ambiente continuam pendentes.
+Supabase de testes autorizado. RLS e privilégios foram conferidos; teste
+autenticado validou a criação de compra e meta, contribuições e a visibilidade
+das metas e contribuições entre dois membros. Outras operações e cenários de
+isolamento continuam pendentes.
 
 ## Compras
 

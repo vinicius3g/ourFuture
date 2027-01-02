@@ -36,6 +36,7 @@ describe("segurança financeira no banco", () => {
     await db.exec(await readFile("supabase/migrations/20261224150000_households.sql", "utf8"));
     await db.exec(await readFile("supabase/migrations/20261224170000_finance.sql", "utf8"));
     await db.exec(await readFile("supabase/migrations/20261224180000_finance_creator.sql", "utf8"));
+    await db.exec(await readFile("supabase/migrations/20261227040000_dashboard_financial_summary.sql", "utf8"));
     await db.exec(`
       insert into public.households (id, name) values ('${household}', 'Casa'), ('${otherHousehold}', 'Outro');
       insert into public.household_members (household_id, user_id, role) values
@@ -123,5 +124,51 @@ describe("segurança financeira no banco", () => {
       .rejects.toThrow("Existing transactions require an explicit creator");
     await db.exec("reset role; set role anon");
     await expect(db.query("select * from public.transaction_history")).rejects.toThrow();
+  });
+
+  it("soma todos os lançamentos visíveis no período com precisão e respeita RLS", async () => {
+    await authenticate(owner);
+    const accounts = await db.query<{ id: string; scope: string }>(
+      "insert into public.financial_accounts (household_id, owner_id, scope, name) values ($1,$2,'personal','Resumo pessoal'),($1,null,'shared','Resumo compartilhado') returning id, scope",
+      [household, owner],
+    );
+    const personal = accounts.rows.find((row) => row.scope === "personal")!.id;
+    const shared = accounts.rows.find((row) => row.scope === "shared")!.id;
+    await db.query(
+      `insert into public.transactions (household_id, account_id, owner_id, scope, description, amount, type, occurred_at)
+       select $1,$2,null,'shared','Receita',999999999999.99,'income','2024-12-01 00:00:00+00'
+       from generate_series(1,1001)`,
+      [household, shared],
+    );
+    await db.query(
+      `insert into public.transactions (household_id, account_id, owner_id, scope, description, amount, type, occurred_at)
+       values ($1,$2,$3,'personal','Pessoal',1.01,'income','2024-12-31 23:59:59+00'),
+              ($1,$4,null,'shared','Despesa',2.00,'expense','2024-12-15 00:00:00+00'),
+              ($1,$4,null,'shared','Fora do mês',500.00,'income','2025-01-01 00:00:00+00')`,
+      [household, personal, owner, shared],
+    );
+    const summary = async (id: string) => (await db.query<{ income: string; expenses: string; balance: string }>(
+      "select * from public.dashboard_financial_summary($1,'2024-12-01 00:00:00+00','2025-01-01 00:00:00+00')", [id],
+    )).rows[0];
+    expect(await summary(household)).toEqual({
+      income: "1000999999999991.00", expenses: "2.00", balance: "1000999999999989.00",
+    });
+    expect((await db.query(
+      "select * from public.dashboard_financial_summary($1,'2024-12-15 00:00:00+00','2024-12-16 00:00:00+00')",
+      [household],
+    )).rows[0]).toEqual({ income: "0.00", expenses: "2.00", balance: "-2.00" });
+    await expect(db.query(
+      "select * from public.dashboard_financial_summary($1,'2024-12-01 00:00:00+00','2024-12-01 00:00:00+00')",
+      [household],
+    )).rejects.toThrow("Período ou ambiente inválido");
+    await authenticate(partner);
+    expect(await summary(household)).toEqual({
+      income: "1000999999999989.99", expenses: "2.00", balance: "1000999999999987.99",
+    });
+    expect(await summary(otherHousehold)).toEqual({ income: "0.00", expenses: "0.00", balance: "0.00" });
+    await authenticate(outsider);
+    expect(await summary(household)).toEqual({ income: "0.00", expenses: "0.00", balance: "0.00" });
+    await db.exec("reset role; set role anon");
+    await expect(summary(household)).rejects.toThrow();
   });
 });

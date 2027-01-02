@@ -103,6 +103,30 @@ Fluxos prioritários:
 - Criação de tarefa.
 - Cadastro de compra.
 
+Os smoke tests podem ser executados com `npm run test:e2e`. O teste autenticado
+fica desativado por padrão: cria três usuários sintéticos e dois ambientes no
+Supabase, testa os fluxos e remove somente os registros criados pelo teste.
+Execute-o somente após confirmar que o projeto é exclusivamente de testes,
+sem dados reais, e obter autorização para criar e remover esses dados.
+
+Com as variáveis locais do Supabase configuradas e o projeto de testes vinculado,
+compile com `npm run build` e execute, no PowerShell:
+
+```powershell
+$env:OUR_FUTURE_E2E_TEST = "1"
+$env:OUR_FUTURE_E2E_PROJECT_REF = (Get-Content .\supabase\.temp\project-ref -Raw).Trim()
+npm run test:e2e
+Remove-Item Env:\OUR_FUTURE_E2E_TEST
+Remove-Item Env:\OUR_FUTURE_E2E_PROJECT_REF
+```
+
+O teste verifica se a URL configurada corresponde ao projeto indicado. Ele usa a
+chave administrativa apenas no processo de teste, nunca no navegador, e não
+envia convites por e-mail. Não compartilhe credenciais, tokens ou URLs de sessão.
+Uma falha na limpeza é informada e exige investigação no ambiente de testes.
+O teste autenticado utiliza um servidor de produção local na porta 4179; não
+reutiliza nem encerra servidores preexistentes.
+
 ### Segurança
 
 Testar explicitamente:
@@ -229,7 +253,7 @@ Veja [PLANNING](./PLANNING.md).
 
 - [x] Dashboard.
 - [x] Indicadores.
-- [x] Responsividade.
+- [ ] Responsividade.
 - [x] Testes E2E.
 - [x] Revisão de segurança.
 - [ ] Deploy.
@@ -237,9 +261,11 @@ Veja [PLANNING](./PLANNING.md).
 O dashboard consolidado foi preparado localmente em `/dashboard`, com resumo
 mensal de receitas e despesas, saldo, metas, projetos ativos, tarefas pendentes
 e compras planejadas. A interface usa layout responsivo e o login direciona ao
-dashboard. Foram adicionados testes unitários do resumo e testes Playwright para
-a página inicial e redirecionamentos anônimos. Foi realizada revisão de segurança
-local; validação autenticada e deploy permanecem pendentes.
+dashboard. A migration do resumo foi aplicada ao Supabase de testes autorizado.
+Testes Playwright autenticados validaram os fluxos principais e isolamento com
+usuários sintéticos, além de ausência de rolagem horizontal nas telas testadas.
+Ainda faltam revisão visual responsiva, fluxos reais de convite e recuperação,
+validação de backup/restauração e deploy autorizado.
 
 ## 9. Definition of Done
 
@@ -254,3 +280,25 @@ Uma funcionalidade será considerada concluída quando:
 - [ ] Interface responsiva.
 - [ ] Testes relevantes implementados.
 - [ ] Documentação atualizada quando necessário.
+
+### Avaliação atual — 2026-12-27
+
+Os itens acima são critérios para cada funcionalidade, não uma certificação
+global do projeto. A situação atual do MVP é:
+
+| Critério | Evidências e pendências |
+|---|---|
+| Implementação funcional | Login, dashboard e cadastros principais validados com usuários sintéticos no Supabase de testes; convite por e-mail e recuperação ainda não foram validados. |
+| Tipagem adequada | `npx tsc --noEmit` e a checagem do build passaram; executar novamente a cada alteração. |
+| Validação implementada | Schemas e restrições existem; fluxos principais foram executados com dados sintéticos; faltam os fluxos de convite e recuperação por e-mail. |
+| Tratamento de erros | Existem mensagens de erro, inclusive para falha do resumo; revisar os fluxos integrados e indisponibilidade dos serviços. |
+| Estados de carregamento | Há estados de carregamento nas páginas e ações principais; verificar todos os fluxos integrados. |
+| Regras de autorização testadas | Testes locais e autenticados no Supabase cobrem dados pessoais, compartilhados, outro household e alteração indevida; os demais fluxos e operações ainda requerem validação. |
+| Interface responsiva | Teste automatizado verificou rolagem horizontal em oito telas autenticadas com 320, 768 e 1.280 px; falta revisão visual e de acessibilidade completa. |
+| Testes relevantes | Passaram 45 testes Vitest e quatro Playwright, incluindo login, dashboard, receitas, despesas, projetos, tarefas, compras e metas; convite e recuperação reais permanecem pendentes. |
+| Documentação | Histórico e orientações atualizados; manter os resultados remotos e demais bloqueios registrados. |
+
+Para concluir a entrega, validar convites e recuperação por e-mail, demais
+operações e cenários de RLS; revisar visualmente a responsividade e
+acessibilidade; confirmar backup/restauração e obter aprovação antes de deploy.
+Não usar dados reais enquanto essas validações estiverem pendentes.
