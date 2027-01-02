@@ -453,3 +453,16 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   login e o login alcançou o Supabase, que recusou credenciais sintéticas.
 - Passaram lint, tipos, build normal e 51 testes Vitest. O deploy na Vercel não
   foi executado nem verificado por este registro.
+
+## 2027-01-02 — Progressive Web App
+
+- Criado manifesto PWA com abertura no dashboard, modo standalone, idioma,
+  tema verde, atalhos e ícones para Android, iOS e desktop.
+- Adicionados service worker limitado a recursos estáticos e registro somente em
+  produção. Páginas HTML, chamadas Supabase, respostas autenticadas e dados
+  financeiros nunca são armazenadas offline.
+- Adicionado botão "Instalar aplicativo" quando o navegador disponibiliza o
+  evento nativo de instalação; sua ausência em plataformas que não suportam o
+  evento não impede o uso da aplicação.
+- Acrescentado smoke test do manifesto, service worker e ícones. Instalação real
+  depende de deploy HTTPS e deve ser validada no navegador de cada plataforma.

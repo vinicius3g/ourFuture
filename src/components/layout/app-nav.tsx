@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { FolderKanban, Heart, LayoutDashboard, ShoppingCart, Target, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { InstallApp } from "@/modules/pwa/components/install-app";
 
 const items = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -18,9 +19,12 @@ const items = [
 
 export function AppNav() {
   return (
-    <Suspense fallback={<NavLinks pathname={null} />}>
-      <CurrentNavLinks />
-    </Suspense>
+    <div className="space-y-3">
+      <Suspense fallback={<NavLinks pathname={null} />}>
+        <CurrentNavLinks />
+      </Suspense>
+      <InstallApp />
+    </div>
   );
 }
 

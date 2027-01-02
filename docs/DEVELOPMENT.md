@@ -68,6 +68,22 @@ Priorizar:
   `border-input`) em vez de cores fixas do Tailwind.
 - O layout e a navegação são apenas apresentação: a proteção das rotas continua
   no proxy, nas páginas e nas políticas RLS.
+
+### Progressive Web App
+
+- O manifesto é gerado por `src/app/manifest.ts`; abre no dashboard, usa modo
+  `standalone`, define a identidade visual e atalhos do aplicativo.
+- Ícones regulares, maskable e Apple são gerados a partir de
+  `public/pwa-icon.svg` e ficam em `public/icons/`.
+- `public/sw.js` pode armazenar somente recursos estáticos do mesmo site
+  (`/_next/static/`, ícones e SVG). Ele não intercepta HTML, APIs, Supabase,
+  requisições autenticadas, POSTs ou dados financeiros.
+- O registro do service worker ocorre apenas no build de produção por
+  `src/modules/pwa/components/pwa-register.tsx`. Navegadores elegíveis podem
+  mostrar o botão "Instalar aplicativo" na navegação; no iPhone a instalação
+  ocorre pelo menu Compartilhar do navegador.
+- Instalação requer HTTPS, manifesto, ícones e uma versão publicada. Sem
+  conexão, os dados privados e as páginas autenticadas continuam indisponíveis.
 ## 5. Consultas e mutations
 
 As operações devem ficar em services ou hooks do módulo.
