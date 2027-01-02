@@ -9,8 +9,8 @@ import { deleteProject, deleteTask, saveProject, saveTask } from "../actions";
 import { projectSchema, taskSchema } from "../schemas";
 import type { Member, Project, ProjectChoice, Task } from "../service";
 
-const input = "w-full rounded border p-2";
-const button = "rounded bg-emerald-800 px-4 py-2 text-white disabled:opacity-50";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const button = "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50";
 
 export function ProjectForm({ project, onSaved }: { project?: Project; onSaved?: () => void }) {
   const router = useRouter();
@@ -39,10 +39,10 @@ export function ProjectForm({ project, onSaved }: { project?: Project; onSaved?:
       }
     })}>
       <label className="block space-y-1"><span>Nome</span><input className={input} maxLength={100} {...register("name")} />
-        {errors.name && <span role="alert" className="text-sm text-red-700">{errors.name.message}</span>}
+        {errors.name && <span role="alert" className="text-sm text-destructive">{errors.name.message}</span>}
       </label>
       <label className="block space-y-1"><span>Descrição</span><textarea className={input} maxLength={2000} {...register("description")} />
-        {errors.description && <span role="alert" className="text-sm text-red-700">{errors.description.message}</span>}
+        {errors.description && <span role="alert" className="text-sm text-destructive">{errors.description.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Tipo</span><select className={input} {...register("type")}>
@@ -53,14 +53,14 @@ export function ProjectForm({ project, onSaved }: { project?: Project; onSaved?:
         </select></label>
       </div>
       <label className="block space-y-1"><span>Orçamento estimado (opcional)</span><input className={input} inputMode="decimal" placeholder="0,00" {...register("budget")} />
-        {errors.budget && <span role="alert" className="text-sm text-red-700">{errors.budget.message}</span>}
+        {errors.budget && <span role="alert" className="text-sm text-destructive">{errors.budget.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Início (opcional)</span><input className={input} type="date" min="1900-01-01" max="9998-12-31" {...register("startDate")} />
-          {errors.startDate && <span role="alert" className="text-sm text-red-700">{errors.startDate.message}</span>}
+          {errors.startDate && <span role="alert" className="text-sm text-destructive">{errors.startDate.message}</span>}
         </label>
         <label className="block space-y-1"><span>Previsão (opcional)</span><input className={input} type="date" min="1900-01-01" max="9998-12-31" {...register("targetDate")} />
-          {errors.targetDate && <span role="alert" className="text-sm text-red-700">{errors.targetDate.message}</span>}
+          {errors.targetDate && <span role="alert" className="text-sm text-destructive">{errors.targetDate.message}</span>}
         </label>
       </div>
       {message && <p role="status">{message}</p>}
@@ -97,28 +97,28 @@ function TaskForm({ projectId, choices, members, userId, task, onSaved }: {
       }
     })}>
       <label className="block space-y-1"><span>Título</span><input className={input} maxLength={200} {...register("title")} />
-        {errors.title && <span role="alert" className="text-sm text-red-700">{errors.title.message}</span>}
+        {errors.title && <span role="alert" className="text-sm text-destructive">{errors.title.message}</span>}
       </label>
       <label className="block space-y-1"><span>Descrição</span><textarea className={input} maxLength={2000} {...register("description")} />
-        {errors.description && <span role="alert" className="text-sm text-red-700">{errors.description.message}</span>}
+        {errors.description && <span role="alert" className="text-sm text-destructive">{errors.description.message}</span>}
       </label>
       <label className="block space-y-1"><span>Projeto</span><select className={input} {...register("projectId")}>
         {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
       </select>
-        {errors.projectId && <span role="alert" className="text-sm text-red-700">{errors.projectId.message}</span>}
+        {errors.projectId && <span role="alert" className="text-sm text-destructive">{errors.projectId.message}</span>}
       </label>
       <label className="block space-y-1"><span>Responsável (opcional)</span><select className={input} {...register("assignedTo")}>
         <option value="">Sem responsável</option>
         {members.map((member) => <option key={member.user_id} value={member.user_id}>{member.user_id === userId ? "Você" : "Parceiro(a)"}</option>)}
       </select>
-        {errors.assignedTo && <span role="alert" className="text-sm text-red-700">{errors.assignedTo.message}</span>}
+        {errors.assignedTo && <span role="alert" className="text-sm text-destructive">{errors.assignedTo.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Status</span><select className={input} {...register("status")}>
           <option value="todo">A fazer</option><option value="in_progress">Em andamento</option><option value="done">Concluída</option>
         </select></label>
         <label className="block space-y-1"><span>Prazo (opcional)</span><input className={input} type="date" min="1900-01-01" max="9998-12-31" {...register("dueDate")} />
-          {errors.dueDate && <span role="alert" className="text-sm text-red-700">{errors.dueDate.message}</span>}
+          {errors.dueDate && <span role="alert" className="text-sm text-destructive">{errors.dueDate.message}</span>}
         </label>
       </div>
       {message && <p role="status">{message}</p>}
@@ -139,8 +139,8 @@ export function ProjectControls({ project }: { project: Project }) {
   return (
     <div className="space-y-3">
       <div className="flex gap-4">
-        <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar projeto"}</button>
-        <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
+        <button className="text-primary underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar projeto"}</button>
+        <button className="text-destructive underline disabled:opacity-50" disabled={pending} onClick={async () => {
           if (!window.confirm("Excluir este projeto? Projetos com tarefas ou compras vinculadas não podem ser excluídos.")) return;
           setPending(true);
           setMessage("");
@@ -166,8 +166,8 @@ export function TaskControls(props: { task: Task; choices: ProjectChoice[]; memb
   return (
     <div className="space-y-3">
       <div className="flex gap-4 text-sm">
-        <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar"}</button>
-        <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
+        <button className="text-primary underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar"}</button>
+        <button className="text-destructive underline disabled:opacity-50" disabled={pending} onClick={async () => {
           if (!window.confirm("Excluir esta tarefa?")) return;
           setPending(true);
           setMessage("");

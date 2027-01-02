@@ -67,14 +67,15 @@ Cada módulo deve manter suas próprias regras e integrações.
 our-future/
 ├── src/
 │   ├── app/
-│   │   ├── (auth)/
+│   │   ├── (auth)/          # login, senha e retorno de e-mail; cartão centralizado
 │   │   │   └── login/
-│   │   └── (dashboard)/
+│   │   └── (app)/           # rotas autenticadas com navegação principal
 │   │       ├── dashboard/
-│   │       ├── finance/
-│   │       ├── projects/
-│   │       ├── tasks/
-│   │       └── purchases/
+│   │       ├── financeiro/
+│   │       ├── projetos/
+│   │       ├── compras/
+│   │       ├── metas/
+│   │       └── ambiente/
 │   ├── components/
 │   │   ├── ui/
 │   │   ├── layout/

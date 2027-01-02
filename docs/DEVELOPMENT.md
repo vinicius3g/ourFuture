@@ -54,6 +54,20 @@ Priorizar:
 - Reutilização quando houver necessidade real.
 - Separação entre lógica de negócio e apresentação.
 
+### Layout e tema
+
+- As rotas autenticadas ficam em `src/app/(app)/`, cujo layout exibe a marca e
+  a navegação principal (`src/components/layout/app-nav.tsx`). As telas de
+  acesso ficam em `src/app/(auth)/`, centralizadas em um cartão. Os grupos não
+  alteram as URLs.
+- As páginas não definem largura máxima nem margens externas; o `<main>` usa
+  apenas espaçamento vertical. Seções de conteúdo usam cartões
+  (`rounded-xl border bg-card p-5 shadow-sm`).
+- Use os tokens do tema em `src/app/globals.css` (`bg-primary`,
+  `text-primary`, `text-muted-foreground`, `text-destructive`, `bg-card`,
+  `border-input`) em vez de cores fixas do Tailwind.
+- O layout e a navegação são apenas apresentação: a proteção das rotas continua
+  no proxy, nas páginas e nas políticas RLS.
 ## 5. Consultas e mutations
 
 As operações devem ficar em services ou hooks do módulo.

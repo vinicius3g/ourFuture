@@ -35,16 +35,16 @@ export function PasswordForm({ invitationId }: { invitationId?: string }) {
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <label className="block space-y-1">
         <span>Nova senha</span>
-        <input className="w-full rounded border p-2" type="password" autoComplete="new-password" {...register("password")} />
-        {errors.password && <span role="alert" className="text-sm text-red-700">{errors.password.message}</span>}
+        <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" type="password" autoComplete="new-password" {...register("password")} />
+        {errors.password && <span role="alert" className="text-sm text-destructive">{errors.password.message}</span>}
       </label>
       <label className="block space-y-1">
         <span>Confirme a senha</span>
-        <input className="w-full rounded border p-2" type="password" autoComplete="new-password" {...register("confirmation")} />
-        {errors.confirmation && <span role="alert" className="text-sm text-red-700">{errors.confirmation.message}</span>}
+        <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" type="password" autoComplete="new-password" {...register("confirmation")} />
+        {errors.confirmation && <span role="alert" className="text-sm text-destructive">{errors.confirmation.message}</span>}
       </label>
       {message && <p role="alert" className="text-sm">{message}</p>}
-      <button disabled={isSubmitting} className="w-full rounded bg-emerald-800 p-2 text-white disabled:opacity-50">
+      <button disabled={isSubmitting} className="w-full rounded-lg bg-primary p-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50">
         {isSubmitting ? "Salvando..." : "Salvar senha"}
       </button>
     </form>

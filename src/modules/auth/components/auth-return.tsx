@@ -65,11 +65,11 @@ export function AuthReturnForm({ invitationId }: { invitationId?: string }) {
       <p>Confirme para acessar a conta vinculada ao link recebido por e-mail.</p>
       {message && <p role="alert">{message}</p>}
       {ready && (
-        <button className="rounded bg-emerald-800 px-4 py-2 text-white disabled:opacity-50" disabled={pending} onClick={confirm}>
+        <button className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50" disabled={pending} onClick={confirm}>
           {pending ? "Confirmando..." : "Confirmar acesso"}
         </button>
       )}
-      <Link href="/login" className="block text-emerald-800 underline">Voltar para o login</Link>
+      <Link href="/login" className="block text-primary underline">Voltar para o login</Link>
     </div>
   );
 }

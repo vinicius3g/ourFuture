@@ -54,21 +54,21 @@ export function AuthForm({ mode }: Props) {
     <form onSubmit={handleSubmit(submit)} className="space-y-4">
       <label className="block space-y-1">
         <span>E-mail</span>
-        <input className="w-full rounded border p-2" type="email" autoComplete="email" {...register("email")} />
-        {errors.email && <span role="alert" className="text-sm text-red-700">{errors.email.message}</span>}
+        <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" type="email" autoComplete="email" {...register("email")} />
+        {errors.email && <span role="alert" className="text-sm text-destructive">{errors.email.message}</span>}
       </label>
       {mode === "login" && (
         <label className="block space-y-1">
           <span>Senha</span>
-          <input className="w-full rounded border p-2" type="password" autoComplete="current-password" {...register("password")} />
-          {errors.password && <span role="alert" className="text-sm text-red-700">{errors.password.message}</span>}
+          <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" type="password" autoComplete="current-password" {...register("password")} />
+          {errors.password && <span role="alert" className="text-sm text-destructive">{errors.password.message}</span>}
         </label>
       )}
       {message && <p role="status" className="text-sm">{message}</p>}
-      <button disabled={isSubmitting} className="w-full rounded bg-emerald-800 p-2 text-white disabled:opacity-50">
+      <button disabled={isSubmitting} className="w-full rounded-lg bg-primary p-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50">
         {isSubmitting ? "Aguarde..." : mode === "login" ? "Entrar" : "Enviar instruções"}
       </button>
-      <Link className="block text-sm text-emerald-800 underline" href={mode === "login" ? "/recuperar-senha" : "/login"}>
+      <Link className="block text-sm text-primary underline" href={mode === "login" ? "/recuperar-senha" : "/login"}>
         {mode === "login" ? "Esqueci minha senha" : "Voltar para o login"}
       </Link>
     </form>

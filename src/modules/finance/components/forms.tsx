@@ -9,8 +9,8 @@ import { createAccount, deleteTransaction, saveTransaction } from "../actions";
 import { accountSchema, transactionSchema } from "../schemas";
 import type { Account, Transaction } from "../service";
 
-const buttonClass = "rounded bg-emerald-800 px-4 py-2 text-white disabled:opacity-50";
-const inputClass = "w-full rounded border p-2";
+const buttonClass = "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50";
+const inputClass = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
 export function AccountForm() {
   const router = useRouter();
@@ -36,7 +36,7 @@ export function AccountForm() {
       <label className="block space-y-1">
         <span>Nome da conta</span>
         <input className={inputClass} maxLength={100} {...register("name")} />
-        {errors.name && <span role="alert" className="text-sm text-red-700">{errors.name.message}</span>}
+        {errors.name && <span role="alert" className="text-sm text-destructive">{errors.name.message}</span>}
       </label>
       <label className="block space-y-1">
         <span>Visibilidade</span>
@@ -95,18 +95,18 @@ function TransactionForm({ accounts, transaction, onSaved }: {
             </option>
           ))}
         </select>
-        {errors.accountId && <span role="alert" className="text-sm text-red-700">{errors.accountId.message}</span>}
+        {errors.accountId && <span role="alert" className="text-sm text-destructive">{errors.accountId.message}</span>}
       </label>
       <label className="block space-y-1">
         <span>Descrição</span>
         <input className={inputClass} maxLength={200} {...register("description")} />
-        {errors.description && <span role="alert" className="text-sm text-red-700">{errors.description.message}</span>}
+        {errors.description && <span role="alert" className="text-sm text-destructive">{errors.description.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1">
           <span>Valor</span>
           <input className={inputClass} inputMode="decimal" placeholder="0,00" {...register("amount")} />
-          {errors.amount && <span role="alert" className="text-sm text-red-700">{errors.amount.message}</span>}
+          {errors.amount && <span role="alert" className="text-sm text-destructive">{errors.amount.message}</span>}
         </label>
         <label className="block space-y-1">
           <span>Tipo</span>
@@ -119,9 +119,9 @@ function TransactionForm({ accounts, transaction, onSaved }: {
       <label className="block space-y-1">
         <span>Data</span>
         <input className={inputClass} type="date" min="1900-01-01" max="9998-12-31" {...register("date")} />
-        {errors.date && <span role="alert" className="text-sm text-red-700">{errors.date.message}</span>}
+        {errors.date && <span role="alert" className="text-sm text-destructive">{errors.date.message}</span>}
       </label>
-      <p className="text-sm text-stone-600">O lançamento terá a mesma visibilidade da conta.</p>
+      <p className="text-sm text-muted-foreground">O lançamento terá a mesma visibilidade da conta.</p>
       {message && <p role="status">{message}</p>}
       <button className={buttonClass} disabled={isSubmitting}>
         {isSubmitting ? "Salvando..." : transaction ? "Salvar alterações" : "Adicionar lançamento"}
@@ -142,10 +142,10 @@ export function TransactionControls({ accounts, transaction }: { accounts: Accou
   return (
     <div className="space-y-3">
       <div className="flex gap-4 text-sm">
-        <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>
+        <button className="text-primary underline" onClick={() => setEditing(!editing)}>
           {editing ? "Cancelar edição" : "Editar"}
         </button>
-        <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
+        <button className="text-destructive underline disabled:opacity-50" disabled={pending} onClick={async () => {
           if (!window.confirm("Excluir este lançamento?")) return;
           setPending(true);
           setMessage("");

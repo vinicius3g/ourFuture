@@ -11,7 +11,7 @@ import { acceptInvitation, createHousehold, invitePartner } from "../actions";
 
 const nameSchema = z.object({ name: z.string().trim().min(1, "Informe um nome.").max(100) });
 const inviteSchema = z.object({ email: emailSchema });
-const buttonClass = "rounded bg-emerald-800 px-4 py-2 text-white disabled:opacity-50";
+const buttonClass = "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50";
 
 export function HouseholdSetup() {
   const router = useRouter();
@@ -32,8 +32,8 @@ export function HouseholdSetup() {
     })}>
       <label className="block space-y-1">
         <span>Nome do ambiente</span>
-        <input className="w-full rounded border p-2" {...register("name")} />
-        {errors.name && <span role="alert" className="text-sm text-red-700">{errors.name.message}</span>}
+        <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" {...register("name")} />
+        {errors.name && <span role="alert" className="text-sm text-destructive">{errors.name.message}</span>}
       </label>
       {message && <p role="status">{message}</p>}
       <button className={buttonClass} disabled={isSubmitting}>{isSubmitting ? "Criando..." : "Criar ambiente"}</button>
@@ -59,8 +59,8 @@ export function HouseholdInvite() {
     })}>
       <label className="block space-y-1">
         <span>E-mail do parceiro ou parceira</span>
-        <input className="w-full rounded border p-2" type="email" autoComplete="email" {...register("email")} />
-        {errors.email && <span role="alert" className="text-sm text-red-700">{errors.email.message}</span>}
+        <input className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" type="email" autoComplete="email" {...register("email")} />
+        {errors.email && <span role="alert" className="text-sm text-destructive">{errors.email.message}</span>}
       </label>
       {message && <p role="status">{message}</p>}
       <button className={buttonClass} disabled={isSubmitting}>{isSubmitting ? "Enviando..." : "Enviar convite"}</button>

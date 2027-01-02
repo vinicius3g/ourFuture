@@ -337,3 +337,31 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
 - Pendentes: convite e recuperação reais por e-mail, demais operações e cenários
   de RLS, revisão visual e de acessibilidade, backup/restauração e deploy, que
   não foi autorizado.
+
+## 2027-01-02 — Layout base e tema visual
+
+- Rotas reorganizadas em grupos sem alterar URLs: `(app)` para as telas
+  autenticadas e `(auth)` para login, definição e recuperação de senha e
+  retorno de e-mail.
+- Criado layout autenticado com marca e navegação principal
+  (`components/layout/app-nav.tsx`), com ícones e `aria-current` no item ativo.
+  A navegação fica na lateral a partir de 768 px e, em telas menores, no topo
+  com rolagem horizontal. Removidas as navegações duplicadas do dashboard e do
+  ambiente e os links "Voltar ao ambiente".
+- Como Cache Components está ativo, `usePathname()` é lido dentro de
+  `<Suspense>`; o fallback mostra o mesmo menu sem item ativo.
+- Telas de acesso e página inicial exibidas em cartão centralizado com a marca.
+- Tema do shadcn ajustado para verde como cor principal, fundo neutro quente e
+  fonte do sistema (sem Google Fonts, para não depender de rede no build).
+  Cores fixas (`emerald`, `stone`, `red`, `white`) trocadas pelos tokens do
+  tema; seções de conteúdo passaram a usar cartões; campos ganharam foco visível.
+- Não houve mudança de autorização: proxy, verificações nas páginas e RLS
+  permanecem iguais.
+- Passaram lint, `npx tsc --noEmit`, `npm run build`, 45 testes Vitest e três
+  testes Playwright; o E2E autenticado foi ignorado por exigir autorização
+  explícita. Conferidos visualmente a página inicial, o login (1.280 e 360 px)
+  e o layout autenticado por uma rota temporária com dados fictícios, removida
+  em seguida, sem rolagem horizontal em 360 px.
+- Pendentes: revisão visual das telas autenticadas com dados reais de teste,
+  revisão de acessibilidade (contraste e navegação por teclado) e tema escuro,
+  que não foi ajustado.

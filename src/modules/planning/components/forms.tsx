@@ -9,8 +9,8 @@ import { addContribution, deleteGoal, deletePurchase, saveGoal, savePurchase } f
 import { contributionSchema, goalSchema, purchaseSchema } from "../schemas";
 import type { Goal, ProjectChoice, Purchase } from "../service";
 
-const input = "w-full rounded border p-2";
-const button = "rounded bg-emerald-800 px-4 py-2 text-white disabled:opacity-50";
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+const button = "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50";
 
 export function PurchaseForm({ choices, purchase, onSaved }: { choices: ProjectChoice[]; purchase?: Purchase; onSaved?: () => void }) {
   const router = useRouter();
@@ -33,28 +33,28 @@ export function PurchaseForm({ choices, purchase, onSaved }: { choices: ProjectC
       } catch { setMessage("Não foi possível conectar ao servidor."); }
     })}>
       <label className="block space-y-1"><span>Nome</span><input className={input} maxLength={200} {...register("name")} />
-        {errors.name && <span role="alert" className="text-sm text-red-700">{errors.name.message}</span>}
+        {errors.name && <span role="alert" className="text-sm text-destructive">{errors.name.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Categoria (opcional)</span><input className={input} maxLength={100} {...register("category")} />
-          {errors.category && <span role="alert" className="text-sm text-red-700">{errors.category.message}</span>}
+          {errors.category && <span role="alert" className="text-sm text-destructive">{errors.category.message}</span>}
         </label>
         <label className="block space-y-1"><span>Ambiente (opcional)</span><input className={input} maxLength={100} {...register("room")} />
-          {errors.room && <span role="alert" className="text-sm text-red-700">{errors.room.message}</span>}
+          {errors.room && <span role="alert" className="text-sm text-destructive">{errors.room.message}</span>}
         </label>
       </div>
       <label className="block space-y-1"><span>Projeto (opcional)</span><select className={input} {...register("projectId")}>
         <option value="">Sem projeto</option>
         {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
       </select>
-        {errors.projectId && <span role="alert" className="text-sm text-red-700">{errors.projectId.message}</span>}
+        {errors.projectId && <span role="alert" className="text-sm text-destructive">{errors.projectId.message}</span>}
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Preço estimado (opcional)</span><input className={input} inputMode="decimal" placeholder="0,00" {...register("estimatedPrice")} />
-          {errors.estimatedPrice && <span role="alert" className="text-sm text-red-700">{errors.estimatedPrice.message}</span>}
+          {errors.estimatedPrice && <span role="alert" className="text-sm text-destructive">{errors.estimatedPrice.message}</span>}
         </label>
         <label className="block space-y-1"><span>Preço real (opcional)</span><input className={input} inputMode="decimal" placeholder="0,00" {...register("actualPrice")} />
-          {errors.actualPrice && <span role="alert" className="text-sm text-red-700">{errors.actualPrice.message}</span>}
+          {errors.actualPrice && <span role="alert" className="text-sm text-destructive">{errors.actualPrice.message}</span>}
         </label>
       </div>
       <label className="block space-y-1"><span>Status</span><select className={input} {...register("status")}>
@@ -74,8 +74,8 @@ export function PurchaseControls({ purchase, choices }: { purchase: Purchase; ch
   return (
     <div className="space-y-3">
       <div className="flex gap-4 text-sm">
-        <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar"}</button>
-        <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
+        <button className="text-primary underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar"}</button>
+        <button className="text-destructive underline disabled:opacity-50" disabled={pending} onClick={async () => {
           if (!window.confirm("Excluir esta compra?")) return;
           setPending(true); setMessage("");
           try { const result = await deletePurchase(purchase.id); setMessage(result.message); if (result.ok) router.refresh(); }
@@ -109,10 +109,10 @@ export function GoalForm({ goal, onSaved }: { goal?: Goal; onSaved?: () => void 
       } catch { setMessage("Não foi possível conectar ao servidor."); }
     })}>
       <label className="block space-y-1"><span>Nome</span><input className={input} maxLength={100} {...register("name")} />
-        {errors.name && <span role="alert" className="text-sm text-red-700">{errors.name.message}</span>}
+        {errors.name && <span role="alert" className="text-sm text-destructive">{errors.name.message}</span>}
       </label>
       <label className="block space-y-1"><span>Descrição</span><textarea className={input} maxLength={2000} {...register("description")} />
-        {errors.description && <span role="alert" className="text-sm text-red-700">{errors.description.message}</span>}
+        {errors.description && <span role="alert" className="text-sm text-destructive">{errors.description.message}</span>}
       </label>
       {goal ? <><input type="hidden" {...register("scope")} /><p>Visibilidade: {goal.scope === "personal" ? "individual" : "compartilhada"} (não pode ser alterada)</p></> : (
         <label className="block space-y-1"><span>Visibilidade</span><select className={input} {...register("scope")}>
@@ -121,15 +121,15 @@ export function GoalForm({ goal, onSaved }: { goal?: Goal; onSaved?: () => void 
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span>Valor desejado</span><input className={input} inputMode="decimal" placeholder="0,00" {...register("targetAmount")} />
-          {errors.targetAmount && <span role="alert" className="text-sm text-red-700">{errors.targetAmount.message}</span>}
+          {errors.targetAmount && <span role="alert" className="text-sm text-destructive">{errors.targetAmount.message}</span>}
         </label>
         <label className="block space-y-1"><span>Data objetivo (opcional)</span><input className={input} type="date" min="1900-01-01" max="9998-12-31" {...register("targetDate")} />
-          {errors.targetDate && <span role="alert" className="text-sm text-red-700">{errors.targetDate.message}</span>}
+          {errors.targetDate && <span role="alert" className="text-sm text-destructive">{errors.targetDate.message}</span>}
         </label>
       </div>
       {goal && <label className="block space-y-1"><span>Justificativa, se a alteração fizer o acumulado ultrapassar a meta pela primeira vez</span>
         <textarea className={input} maxLength={1000} {...register("justification")} />
-        {errors.justification && <span role="alert" className="text-sm text-red-700">{errors.justification.message}</span>}
+        {errors.justification && <span role="alert" className="text-sm text-destructive">{errors.justification.message}</span>}
       </label>}
       {message && <p role="status">{message}</p>}
       <button className={button} disabled={isSubmitting}>{isSubmitting ? "Salvando..." : goal ? "Salvar meta" : "Criar meta"}</button>
@@ -145,8 +145,8 @@ export function GoalControls({ goal }: { goal: Goal }) {
   return (
     <div className="space-y-3">
       <div className="flex gap-4">
-        <button className="text-emerald-800 underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar meta"}</button>
-        <button className="text-red-700 underline disabled:opacity-50" disabled={pending} onClick={async () => {
+        <button className="text-primary underline" onClick={() => setEditing(!editing)}>{editing ? "Cancelar edição" : "Editar meta"}</button>
+        <button className="text-destructive underline disabled:opacity-50" disabled={pending} onClick={async () => {
           if (!window.confirm("Excluir esta meta permanentemente? Todo o histórico de contribuições também será apagado e não poderá ser recuperado.")) return;
           setPending(true); setMessage("");
           try {
@@ -178,11 +178,11 @@ export function ContributionForm({ goalId }: { goalId: string }) {
       } catch { setMessage("Não foi possível conectar ao servidor."); }
     })}>
       <label className="block space-y-1"><span>Valor da contribuição</span><input className={input} inputMode="decimal" placeholder="0,00" {...register("amount")} />
-        {errors.amount && <span role="alert" className="text-sm text-red-700">{errors.amount.message}</span>}
+        {errors.amount && <span role="alert" className="text-sm text-destructive">{errors.amount.message}</span>}
       </label>
       <label className="block space-y-1"><span>Justificativa (obrigatória na primeira ultrapassagem da meta)</span>
         <textarea className={input} maxLength={1000} {...register("justification")} />
-        {errors.justification && <span role="alert" className="text-sm text-red-700">{errors.justification.message}</span>}
+        {errors.justification && <span role="alert" className="text-sm text-destructive">{errors.justification.message}</span>}
       </label>
       {message && <p role="status">{message}</p>}
       <button className={button} disabled={isSubmitting}>{isSubmitting ? "Registrando..." : "Registrar contribuição"}</button>
