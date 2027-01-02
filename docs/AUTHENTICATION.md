@@ -55,10 +55,27 @@ administrativamente; após criar o ambiente, ele pode convidar o segundo.
 Na última verificação do projeto de testes, a confirmação de e-mail estava
 habilitada e o cadastro público e o acesso anônimo estavam desativados.
 
-Em **URL Configuration**, configure a URL do site e permita os destinos
-`http://localhost:3000/auth/retorno` e
-`http://localhost:3000/auth/retorno/**` no desenvolvimento. Adicione os destinos
-HTTPS correspondentes ao ambiente de produção somente ao configurá-lo.
+Em **URL Configuration**, a **Site URL** aceita um único valor e só é usada
+como destino padrão; os convites e a recuperação informam o destino
+explicitamente. Com a aplicação publicada na Vercel, use:
+
+- Site URL: `https://our-future-hazel.vercel.app`
+- Redirect URLs (produção): `https://our-future-hazel.vercel.app/auth/retorno`
+  e `https://our-future-hazel.vercel.app/auth/retorno/**`
+- Redirect URLs (desenvolvimento, mantidas): `http://localhost:3000/auth/retorno`
+  e `http://localhost:3000/auth/retorno/**`
+
+Cada ambiente usa seu próprio `NEXT_PUBLIC_SITE_URL`: `http://localhost:3000`
+no `.env.local` e a URL HTTPS nas variáveis de produção da Vercel, junto com
+`NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (esta apenas no
+servidor, marcada como Sensitive, nunca com prefixo `NEXT_PUBLIC_`).
+
+A Vercel bloqueia salvar a chave `sb_publishable_` com prefixo público. Nela,
+cadastre a chave como `SUPABASE_PUBLISHABLE_KEY`; o `next.config.ts` a expõe
+no build como `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Essa chave é pública por
+definição e a proteção dos dados vem do RLS. Localmente, o `.env.local` pode
+continuar usando `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Variáveis usadas no cliente
+entram no build; altere-as e faça um novo deploy.
 
 A aplicação usa os templates padrão do Supabase. O convite inicial
 administrativo pode usar a URL raiz do site; os convites enviados pela

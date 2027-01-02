@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { parseAuthFragment, type AuthReturn } from "../return-fragment";
+import { describeAuthFragmentFailure, parseAuthFragment, type AuthReturn } from "../return-fragment";
 
 export function AuthReturnRedirect() {
   useEffect(() => {
@@ -30,7 +30,7 @@ export function AuthReturnForm({ invitationId }: { invitationId?: string }) {
     const hash = window.location.hash;
     window.history.replaceState(window.history.state, "", window.location.pathname);
     session.current = parseAuthFragment(hash, invitationId);
-    if (!session.current) setMessage("O link é inválido ou expirou. Solicite outro.");
+    if (!session.current) setMessage(describeAuthFragmentFailure(hash, invitationId));
     setReady(session.current !== null);
   }, [invitationId]);
 

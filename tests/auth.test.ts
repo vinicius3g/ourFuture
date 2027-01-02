@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authFormSchema, passwordSchema } from "../src/modules/auth/schemas";
-import { parseAuthFragment } from "../src/modules/auth/return-fragment";
+import { describeAuthFragmentFailure, parseAuthFragment } from "../src/modules/auth/return-fragment";
 
 const { verifyOtp } = vi.hoisted(() => ({ verifyOtp: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -80,5 +80,12 @@ describe("retorno dos e-mails padrão", () => {
     expect(parseAuthFragment("#access_token=a&refresh_token=b&type=magiclink")).toBeNull();
     expect(parseAuthFragment("#access_token=a&refresh_token=b&type=recovery", inviteId)).toBeNull();
     expect(parseAuthFragment("#access_token=a&refresh_token=b&type=invite", "invalido")).toBeNull();
+  });
+
+  it("explica a causa quando o link não pode ser usado", () => {
+    expect(describeAuthFragmentFailure("#error=access_denied&error_code=otp_expired", inviteId)).toContain("já foi usado ou expirou");
+    expect(describeAuthFragmentFailure("#error=server_error")).toContain("recusou");
+    expect(describeAuthFragmentFailure("", inviteId)).toContain("Nenhum dado de acesso");
+    expect(describeAuthFragmentFailure("#access_token=a&refresh_token=b&type=magiclink")).toContain("identificação do convite");
   });
 });

@@ -400,3 +400,40 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   não mudaram.
 - Passaram lint, `npx tsc --noEmit`, `npm run build` e 50 testes Vitest. A
   página autenticada não foi conferida visualmente.
+
+## 2027-01-02 — Diagnóstico do retorno de convites
+
+- A pessoa responsável relatou que links de convite sempre abriam "O link é
+  inválido ou expirou". Simulações no servidor local mostraram que a página
+  aceita fragmentos válidos com e sem convite; a mensagem ocorre quando o
+  Supabase devolve erro (`otp_expired`: link já usado, expirado ou consumido
+  por verificador de e-mail) ou quando um magic link de conta existente cai na
+  raiz do site sem o identificador do convite, indicando destino de
+  redirecionamento não permitido.
+- A página de retorno passou a exibir a causa específica de cada caso.
+  Adicionado teste das mensagens. Passaram lint, tipos, build e 51 testes
+  Vitest; os casos foram conferidos no navegador com fragmentos sintéticos.
+- Pendentes: verificar no painel do Supabase as URLs de redirecionamento
+  permitidas e a URL do site, e repetir o convite real.
+
+## 2027-01-02 — URLs para a Vercel
+
+- A pessoa responsável publicou a aplicação em
+  `https://our-future-hazel.vercel.app`. Documentada em `AUTHENTICATION.md` a
+  configuração do Supabase com Site URL de produção e Redirect URLs de
+  produção e de `localhost`, além das variáveis por ambiente na Vercel. Nenhum
+  código foi alterado; a configuração do painel não foi verificada por este
+  registro.
+
+## 2027-01-02 — Chave publishable na Vercel
+
+- A Vercel recusou salvar a chave `sb_publishable_` com prefixo
+  `NEXT_PUBLIC_`. O `next.config.ts` passou a expor no build
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` a partir dela ou de
+  `SUPABASE_PUBLISHABLE_KEY`, sem alterar o `.env.local`. A chave é pública
+  por definição; a chave administrativa continua só no servidor.
+- Simulado o ambiente da Vercel (variável pública vazia e chave apenas em
+  `SUPABASE_PUBLISHABLE_KEY`): build concluído, proxy redirecionou rota privada
+  ao login e o login no navegador alcançou o Supabase, que recusou credenciais
+  sintéticas. Passaram lint, tipos, build normal e 51 testes Vitest. O deploy
+  na Vercel não foi executado nem verificado por este registro.
