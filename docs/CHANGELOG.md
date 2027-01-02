@@ -437,3 +437,19 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   ao login e o login no navegador alcançou o Supabase, que recusou credenciais
   sintéticas. Passaram lint, tipos, build normal e 51 testes Vitest. O deploy
   na Vercel não foi executado nem verificado por este registro.
+
+## 2027-01-02 — Variáveis públicas sem prefixo na Vercel
+
+- A Vercel também bloqueou as demais variáveis `NEXT_PUBLIC_*`. O
+  `next.config.ts` passou a expor no build `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `NEXT_PUBLIC_SITE_URL` a partir de
+  `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SITE_URL`, mantendo prioridade
+  para os nomes `NEXT_PUBLIC_*` usados no `.env.local`.
+- Correção do registro anterior: aquela simulação não comprovou o fallback,
+  porque atribuir `''` no PowerShell remove a variável e o Next carregou o
+  `.env.local`. Nesta validação, o build foi feito com o `.env.local`
+  temporariamente afastado (e restaurado): o código compilado recebeu URL e
+  chave do Supabase e a URL HTTPS do site; o proxy redirecionou rota privada ao
+  login e o login alcançou o Supabase, que recusou credenciais sintéticas.
+- Passaram lint, tipos, build normal e 51 testes Vitest. O deploy na Vercel não
+  foi executado nem verificado por este registro.

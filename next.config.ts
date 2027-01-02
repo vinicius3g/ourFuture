@@ -1,12 +1,19 @@
 import type { NextConfig } from "next";
 
-const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+// A Vercel pode bloquear variáveis com prefixo público. Estes valores são públicos por
+// definição (a chave publishable é protegida por RLS) e podem vir de nomes sem o prefixo.
+const publicValues = {
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY,
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL,
+};
+const env = Object.fromEntries(
+  Object.entries(publicValues).filter((entry): entry is [string, string] => Boolean(entry[1])),
+);
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // A Vercel bloqueia chaves com prefixo público; a chave publishable do Supabase é pública
-  // por definição (protegida por RLS) e pode vir de SUPABASE_PUBLISHABLE_KEY.
-  ...(publishableKey ? { env: { NEXT_PUBLIC_SUPABASE_ANON_KEY: publishableKey } } : {}),
+  env,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

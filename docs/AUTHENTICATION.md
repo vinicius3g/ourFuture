@@ -65,17 +65,24 @@ explicitamente. Com a aplicação publicada na Vercel, use:
 - Redirect URLs (desenvolvimento, mantidas): `http://localhost:3000/auth/retorno`
   e `http://localhost:3000/auth/retorno/**`
 
-Cada ambiente usa seu próprio `NEXT_PUBLIC_SITE_URL`: `http://localhost:3000`
-no `.env.local` e a URL HTTPS nas variáveis de produção da Vercel, junto com
-`NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (esta apenas no
-servidor, marcada como Sensitive, nunca com prefixo `NEXT_PUBLIC_`).
+Localmente, o `.env.local` continua com os nomes `NEXT_PUBLIC_*`, incluindo
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 
-A Vercel bloqueia salvar a chave `sb_publishable_` com prefixo público. Nela,
-cadastre a chave como `SUPABASE_PUBLISHABLE_KEY`; o `next.config.ts` a expõe
-no build como `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Essa chave é pública por
-definição e a proteção dos dados vem do RLS. Localmente, o `.env.local` pode
-continuar usando `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Variáveis usadas no cliente
-entram no build; altere-as e faça um novo deploy.
+A Vercel bloqueia variáveis com prefixo público que pareçam chaves. Nela, use
+nomes sem o prefixo; o `next.config.ts` os expõe no build com os nomes
+`NEXT_PUBLIC_*` usados pelo código:
+
+| Vercel | Exposta como | Valor |
+|---|---|---|
+| `SUPABASE_URL` | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave `sb_publishable_` |
+| `SITE_URL` | `NEXT_PUBLIC_SITE_URL` | `https://our-future-hazel.vercel.app` |
+| `SUPABASE_SERVICE_ROLE_KEY` | não exposta | chave secreta, marcada como Sensitive |
+
+Esses três valores são públicos por definição; a proteção dos dados vem do
+RLS. Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` dessa forma. Se existir uma
+variável `NEXT_PUBLIC_*` com o mesmo papel, ela tem prioridade; remova-a da
+Vercel. Os valores entram no build: após alterá-los, faça um novo deploy.
 
 A aplicação usa os templates padrão do Supabase. O convite inicial
 administrativo pode usar a URL raiz do site; os convites enviados pela
