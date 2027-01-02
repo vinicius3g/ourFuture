@@ -365,3 +365,25 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
 - Pendentes: revisão visual das telas autenticadas com dados reais de teste,
   revisão de acessibilidade (contraste e navegação por teclado) e tema escuro,
   que não foi ajustado.
+
+## 2027-01-02 — Lista de convidados
+
+- A pessoa responsável pediu o cadastro de convidados (item da V1.1) apenas com
+  adicionar e excluir, lista compartilhada e campos nome, lado e acompanhantes.
+- Criada a migration `20270102170000_wedding_guests.sql`: tipo `guest_side` e
+  tabela `wedding_guests` com RLS para membros do ambiente, inserção restrita
+  às colunas de negócio e sem privilégio de `UPDATE`.
+- Criados o módulo `src/modules/guests`, a rota `/convidados` (protegida no
+  proxy e incluída na navegação) com totais de convites e pessoas e exclusão
+  com confirmação. A listagem informa erro acima de 1.000 convidados.
+- Adicionados testes de banco (isolamento entre ambientes, restrições, ausência
+  de edição e bloqueio de `anon`) e das actions, schemas e listagem. O E2E
+  autenticado passou a cobrir adicionar e excluir convidado e a limpar a tabela.
+- Passaram lint, `npx tsc --noEmit`, `npm run build`, 50 testes Vitest e três
+  testes Playwright (executados com `next start`, porque um `next dev` da
+  pessoa responsável ocupava o diretório). O E2E autenticado não foi executado.
+- Com autorização, a migration foi aplicada com `supabase db push` ao projeto
+  vinculado, identificado pelo CLI como production. Confirmados o registro no
+  histórico remoto e a negação de leitura e inserção para `anon` (42501).
+- Pendentes: E2E autenticado no projeto de testes; RSVP, confirmação e edição
+  permanecem fora do escopo.

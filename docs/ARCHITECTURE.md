@@ -75,6 +75,7 @@ our-future/
 │   │       ├── projetos/
 │   │       ├── compras/
 │   │       ├── metas/
+│   │       ├── convidados/
 │   │       └── ambiente/
 │   ├── components/
 │   │   ├── ui/

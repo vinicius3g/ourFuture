@@ -49,6 +49,7 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/projetos") ||
     request.nextUrl.pathname.startsWith("/compras") ||
     request.nextUrl.pathname.startsWith("/metas") ||
+    request.nextUrl.pathname.startsWith("/convidados") ||
     request.nextUrl.pathname.startsWith("/definir-senha");
 
   if (protectedPath && !data?.claims) {

@@ -121,6 +121,21 @@ test("fluxos autenticados e isolamento em ambiente de teste autorizado", async (
     await page.getByRole("button", { name: "Criar compra" }).click();
     await expect(page.getByRole("status")).toHaveText("Compra criada.");
 
+    await page.goto("/convidados");
+    await page.getByLabel("Nome", { exact: true }).fill("E2E convidado");
+    await page.getByLabel("Lado").selectOption("bride");
+    await page.getByLabel("Acompanhantes").fill("2");
+    await page.getByRole("button", { name: "Adicionar convidado" }).click();
+    await expect(page.getByRole("status")).toHaveText("Convidado adicionado.");
+    await expect(page.getByText("1 convite · 3 pessoas")).toBeVisible();
+    await page.getByLabel("Nome", { exact: true }).fill("E2E convidado removido");
+    await page.getByRole("button", { name: "Adicionar convidado" }).click();
+    await expect(page.getByText("2 convites · 4 pessoas")).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Excluir E2E convidado removido" }).click();
+    await expect(page.getByText("1 convite · 3 pessoas")).toBeVisible();
+    await expect(page.getByText("E2E convidado removido")).toHaveCount(0);
+
     await page.goto("/metas");
     await page.getByLabel("Nome", { exact: true }).fill("E2E meta pessoal");
     await page.getByLabel("Valor desejado").fill("200,00");
@@ -155,7 +170,7 @@ test("fluxos autenticados e isolamento em ambiente de teste autorizado", async (
     await expect(page.getByText("E2E meta pessoal")).toBeVisible();
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 720 });
-      for (const path of ["/dashboard", "/financeiro", "/projetos", projectUrl, "/compras", "/metas", goalUrl, "/ambiente"]) {
+      for (const path of ["/dashboard", "/financeiro", "/projetos", projectUrl, "/compras", "/metas", goalUrl, "/convidados", "/ambiente"]) {
         await page.goto(path);
         await expect(page.getByText(/^Carregando/)).toHaveCount(0);
         await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
@@ -212,7 +227,7 @@ test("fluxos autenticados e isolamento em ambiente de teste autorizado", async (
       if (result.error) failures.push("encerrar sessão");
     }
     for (const household of households) {
-      for (const table of ["goal_contributions", "savings_goals", "purchases", "tasks", "projects", "transactions", "financial_accounts", "household_invitations", "household_members"]) {
+      for (const table of ["wedding_guests", "goal_contributions", "savings_goals", "purchases", "tasks", "projects", "transactions", "financial_accounts", "household_invitations", "household_members"]) {
         const result = await admin.from(table).delete().eq("household_id", household);
         if (result.error) failures.push(`limpar ${table}: ${result.error.code}`);
       }

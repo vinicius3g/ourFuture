@@ -7,7 +7,7 @@ test("pagina inicial apresenta a entrada da aplicacao", async ({ page }) => {
 });
 
 test("rotas privadas redirecionam usuario anonimo", async ({ page }) => {
-  for (const path of ["/dashboard", "/financeiro", "/projetos", "/compras", "/metas", "/ambiente"]) {
+  for (const path of ["/dashboard", "/financeiro", "/projetos", "/compras", "/metas", "/convidados", "/ambiente"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }

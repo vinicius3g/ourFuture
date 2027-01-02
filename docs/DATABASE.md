@@ -195,6 +195,22 @@ Compras são compartilhadas no household e podem ter projeto opcional do mesmo
 ambiente. Os preços são opcionais, não negativos e apresentados como texto
 decimal pela view `purchase_list`. Status: planejada, em pesquisa ou comprada.
 
+### wedding_guests
+
+Representa a lista de convidados do casamento.
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| id | uuid | Identificador |
+| household_id | uuid | Ambiente |
+| name | text | Nome (1 a 200 caracteres) |
+| side | guest_side | Lado: `bride`, `groom` ou `both` |
+| companions | smallint | Acompanhantes, de 0 a 20 |
+| created_at | timestamptz | Criação |
+
+Convidados são compartilhados no household. Membros podem ler, inserir e
+excluir; não há privilégio nem política de `UPDATE`.
+
 ## 4. Tipos de domínio
 
 ```sql
@@ -225,6 +241,12 @@ CREATE TYPE task_status AS ENUM (
   'in_progress',
   'done'
 );
+
+CREATE TYPE guest_side AS ENUM (
+  'bride',
+  'groom',
+  'both'
+);
 ```
 
 ## 5. Relacionamentos
@@ -239,6 +261,7 @@ erDiagram
     HOUSEHOLDS ||--o{ PROJECTS : contains
     HOUSEHOLDS ||--o{ TASKS : contains
     HOUSEHOLDS ||--o{ PURCHASES : contains
+    HOUSEHOLDS ||--o{ WEDDING_GUESTS : invites
 
     FINANCIAL_ACCOUNTS ||--o{ TRANSACTIONS : records
     PROJECTS ||--o{ TRANSACTIONS : receives
@@ -289,7 +312,6 @@ Uma estratégia é utilizar chaves únicas compostas e foreign keys compostas en
 Entidades que poderão ser adicionadas:
 
 - `transfers`
-- `wedding_guests`
 - `wedding_suppliers`
 - `construction_stages`
 - `construction_materials`

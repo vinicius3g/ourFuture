@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { FolderKanban, LayoutDashboard, ShoppingCart, Target, Users, Wallet } from "lucide-react";
+import { FolderKanban, Heart, LayoutDashboard, ShoppingCart, Target, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -12,6 +12,7 @@ const items = [
   { href: "/metas", label: "Metas", icon: Target },
   { href: "/projetos", label: "Projetos", icon: FolderKanban },
   { href: "/compras", label: "Compras", icon: ShoppingCart },
+  { href: "/convidados", label: "Convidados", icon: Heart },
   { href: "/ambiente", label: "Ambiente", icon: Users },
 ] as const;
 

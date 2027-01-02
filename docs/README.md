@@ -39,6 +39,7 @@ A proposta é construir uma plataforma evolutiva, começando com um MVP funciona
 | [FINANCE](./FINANCE.md) | Uso, regras e validação pendente do financeiro |
 | [PROJECTS](./PROJECTS.md) | Projetos, tarefas e validação pendente |
 | [PLANNING](./PLANNING.md) | Compras, metas e histórico de contribuições |
+| [GUESTS](./GUESTS.md) | Lista de convidados do casamento |
 | [CHANGELOG](./CHANGELOG.md) | Registro de alterações, validações e bloqueios |
 
 ## Stack principal

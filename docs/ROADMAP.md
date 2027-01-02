@@ -88,7 +88,7 @@ Cada versão deverá entregar funcionalidades utilizáveis, sem depender da conc
 
 Funcionalidades:
 
-- [ ] Cadastro de convidados
+- [x] Cadastro de convidados (adicionar e excluir; ver [GUESTS](./GUESTS.md))
 - [ ] Controle de confirmação
 - [ ] RSVP
 - [ ] Fornecedores
