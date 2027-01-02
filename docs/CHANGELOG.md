@@ -387,3 +387,16 @@ Adicione entradas datadas; diferencie trabalho concluído de pendências.
   histórico remoto e a negação de leitura e inserção para `anon` (42501).
 - Pendentes: E2E autenticado no projeto de testes; RSVP, confirmação e edição
   permanecem fora do escopo.
+
+## 2027-01-02 — Orientação na página do ambiente
+
+- A pessoa responsável relatou não ver as opções de criar ambiente e adicionar
+  membro. Não houve regressão: as regras do banco já limitam cada usuário a um
+  único ambiente e permitem convite apenas ao responsável, com até dois
+  membros; a página ocultava os formulários sem explicar o motivo.
+- A página passou a mostrar cartões "Criar ambiente" (sem ambiente) e
+  "Adicionar membro", que exibe o convite ou informa que o ambiente já tem dois
+  membros ou que somente o responsável pode convidar. Regras e autorização
+  não mudaram.
+- Passaram lint, `npx tsc --noEmit`, `npm run build` e 50 testes Vitest. A
+  página autenticada não foi conferida visualmente.

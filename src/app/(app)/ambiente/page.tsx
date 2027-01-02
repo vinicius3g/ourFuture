@@ -5,6 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { AcceptInvitation, HouseholdInvite, HouseholdSetup, SignOut } from "@/modules/household/components/household-forms";
 
+const card = "space-y-3 rounded-xl border bg-card p-5 shadow-sm sm:p-6";
+
 async function HouseholdContent({ searchParams }: { searchParams: Promise<{ convite?: string }> }) {
   await connection();
   const [{ convite }, supabase] = await Promise.all([searchParams, createClient()]);
@@ -26,7 +28,15 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
   if (!membership.data) {
     return (
       <div className="space-y-8">
-        {invitation.success ? <AcceptInvitation invitationId={invitation.data} /> : <HouseholdSetup />}
+        <section className={card}>
+          {invitation.success ? <AcceptInvitation invitationId={invitation.data} /> : (
+            <>
+              <h2 className="text-xl font-semibold">Criar ambiente</h2>
+              <p className="text-sm text-muted-foreground">Crie o ambiente compartilhado do casal. Depois você poderá convidar seu parceiro ou parceira.</p>
+              <HouseholdSetup />
+            </>
+          )}
+        </section>
         <SignOut />
       </div>
     );
@@ -47,9 +57,11 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
     console.error("Resposta inválida ao consultar dados do ambiente.");
     return <><p role="alert">Não foi possível carregar os dados do ambiente.</p><SignOut /></>;
   }
+  const isOwner = membership.data.role === "owner";
+  const isFull = parsedMembers.data.length >= 2;
   return (
     <div className="space-y-8">
-      <section className="space-y-3 rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+      <section className={card}>
         <h2 className="text-xl font-semibold">{parsedHousehold.data.name}</h2>
         <h3 className="font-semibold">Membros</h3>
         <ul className="list-inside list-disc">
@@ -57,8 +69,23 @@ async function HouseholdContent({ searchParams }: { searchParams: Promise<{ conv
             <li key={member.user_id}>{member.user_id === user.id ? "Você" : "Parceiro(a)"} — {member.role === "owner" ? "responsável" : "membro"}</li>
           ))}
         </ul>
+        <p className="text-sm text-muted-foreground">
+          Cada pessoa participa de um único ambiente, por isso não é possível criar outro.
+        </p>
       </section>
-      {membership.data.role === "owner" && parsedMembers.data.length < 2 && <HouseholdInvite />}
+      <section className={card}>
+        <h2 className="text-xl font-semibold">Adicionar membro</h2>
+        {isFull ? (
+          <p className="text-sm text-muted-foreground">O ambiente já tem dois membros, o limite do casal.</p>
+        ) : isOwner ? (
+          <>
+            <p className="text-sm text-muted-foreground">Envie um convite por e-mail para seu parceiro ou parceira.</p>
+            <HouseholdInvite />
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Somente o responsável pelo ambiente pode enviar convites.</p>
+        )}
+      </section>
       <SignOut />
     </div>
   );
